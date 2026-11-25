@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Local data (real store data and run results stay local until published on purpose)
+*.db
+*.sqlite
+cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
