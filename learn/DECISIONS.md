@@ -31,18 +31,18 @@ demo?
 **How I'd say it in an interview:** "I measured it the way a sales team would judge it: how often it's
 right, how long it takes, what it costs per store."
 
-## 3. The headline is a measured comparison, not a feature list (25 Nov 2026)
+## 3. The measured comparison is the headline, not the features (25 Nov 2026)
 
-**Question:** Similar tools exist (Store Leads, BuiltWith, Clay). What makes this worth building?
+**Question:** Similar tools already exist (Store Leads, BuiltWith, Clay). What makes this worth
+building?
 
 | Option | Good | Bad | Chosen? |
 |---|---|---|---|
-| Pivot to a never-done idea | Novel | Loses 2 days; novelty without measurement still doesn't impress | No |
-| Keep the agent, add more features (second Seller) | Shows config flexibility | "Another AI tool"; proves nothing about reliability | No |
-| **Keep the agent; make the headline a comparison of three approaches and two models on an Answer key, plus a "Where it fails" write-up and a published Answer key** | Shows the skill founders hire for: knowing how often your AI is wrong and why | About one extra slice; the second Seller is dropped; results might not favour StoreScout | **Yes** |
+| Pivot to a "never done before" idea | Sounds novel | Loses 2 days; novelty without measurement still doesn't impress | No |
+| Keep features as the headline, plus a second Seller | Simple | Looks like every other agent demo | No |
+| **Headline = comparison of 3 approaches on 2 models against an Answer key, plus "Where it fails"** | Shows evaluation, reliability and cost judgement, which small AI teams struggle with most | Needs an Answer key; results may not flatter the design | **Yes** |
 
-**What was given up:** the second Seller config.
+**What was given up:** the second Seller (reviews app).
 
-**How I'd say it in an interview:** "Tools like this exist, but none publish how often their AI
-research is wrong. I built an answer key, compared AI-only against my design on it, and published
-the numbers and the failures."
+**How I'd say it in an interview:** "The idea isn't new. What's new is that I measured how often each
+approach invents facts, and picked the design from the numbers."

@@ -23,8 +23,8 @@ StoreScout does the qualifying.
 
 - **Seller #1 (main demo):** an AI customer-support tool for Shopify stores. Described by category;
   the project does not claim to work for any real company.
-- **Seller #2 (dropped for now):** a product-reviews app. Replaced by the comparison slice, which
-  proves more. The Seller stays a config file, so adding it later is a config change.
+- **Seller #2 (dropped for time):** a reviews app. Replaced by the comparison slice, which proves
+  more. The Seller still lives in a config file, so a second one stays easy to add later.
 - **Proof of work, not a sales campaign.** Shreyas does not pitch founders with it. The target
   audience is US founders and recruiters hiring for remote AI roles. They see a free hosted demo app
   that replays saved runs, a 60-90 second video of a live run, and a README with real numbers.
@@ -33,8 +33,7 @@ StoreScout does the qualifying.
 
 The hosted app: pick a Seller, see 100 Stores sorted into Contact / Maybe / Skip, open one, see the
 Checklist with Yes / No / Can't tell per line and the Evidence beside each, and the draft email.
-A "How it decided" panel shows the agent's steps. Then the video of a live run, then the README
-headline table.
+Then the video of a live run, then the README numbers.
 
 ## How it works (who does which job)
 
@@ -62,53 +61,52 @@ headline table.
 - **The input is a store list on purpose.** Real sales teams already have lists. Discovery is out of
   scope.
 
-## The headline: a measured comparison
+## How we know it works (the headline of the README)
 
-The project's main claim is not "it works" but "here is how reliable it is, compared with the
-obvious approach, and where it fails". The README opens with this table, every cell measured on the
-Answer key (50 Stores):
+The README opens with a comparison table, not a feature list. Every cell is measured; if the full
+version does not win, that is published with the reason.
 
-| Approach | Wrong facts | Made-up tools | Correct Verdict | Cost / Store | Time / Store |
+| Approach | Made-up claims | Wrong tools | Correct Verdict | Cost / Store | Time / Store |
 |---|---|---|---|---|---|
 | AI does everything | | | | | |
 | StoreScout without the Evidence check | | | | | |
 | StoreScout (full) | | | | | |
 
-Each approach is run with two free models (a small fast one and a larger one) to answer "is the
-bigger model worth it for this task?". If StoreScout does not win, that is published as it is, with
-the reason.
+Each approach is also run on two free models (one small and fast, one larger) to answer "is the
+bigger model worth it for this task?"
 
-**How the Answer key is made: OPEN (Q17).** Shreyas does not want to label stores by hand.
-Recommended: built automatically by methods independent of the agent (a real browser loading the page
-and recording which tool scripts actually load; Shopify's public product feed for catalogue size; a
-stronger model judging Read Signals), plus a 20-minute yes/no spot check of the judge on 10 Stores
-in a screen that shows the claim and the page side by side.
+How each column is measured, with no manual clicking through websites:
+- **Made-up claims:** every approach must quote its source; code checks whether the quote is really
+  on the page. A quote that is not there is a made-up claim.
+- **Wrong tools:** the Answer key for installed tools comes from loading each page in a real headless
+  browser and recording every script it loads, including ones added after page load. Claims are
+  compared against that.
+- **Correct Verdict:** see open decision Q17 below.
+- **Cost and time:** from `llm.py` logs.
+- **Non-shops:** how many of the 5 deliberate non-shops were correctly marked Skip.
 
-## Other numbers (all from logs)
+Also published: a **"Where it fails"** section (the 3-5 most common mistakes, each with a real example
+and its cause) and the **Answer key** itself as a small public dataset (store names, public URLs and
+labels only).
 
-- **Evidence pass rate:** share of Read Signals whose quote was found on the page, and how many were
-  dropped.
-- **Non-shops:** how many of the 5 deliberate Non-shops were correctly marked Skip.
-- **Cost and time per Store** from `llm.py` logs (cost expected zero on a free tier).
-- **Estimates:** clearly labelled ("a rep qualifying 200 stores a month would save about N hours at
-  our measured time per Store"), with assumptions shown. Never presented as a result.
+Estimates (for example "a rep qualifying 200 stores a month would save about N hours") are clearly
+labelled with their assumptions and never presented as results.
 
-## Where it fails
-
-The README and the app have a "Where it fails" section: the 3-5 most common mistakes, each with a
-real example and its cause, taken from the comparison runs.
+> **Open decision Q17:** how the Answer key for Verdicts is made without manual work. Proposed: a
+> larger model acts as judge, and Shreyas spot-checks 10 of its judgements (about 30 minutes) so the
+> judge itself is tested. Waiting for his answer.
 
 ## The Store list
 
 About 100 US online stores, mostly Shopify, across apparel, beauty, home and food, plus about 10
 stores that sell AI or tech gadgets and about 5 AI software companies included on purpose as
-non-shops that should be marked Skip. Built once by hand from public pages; each source is
-recorded in `SOURCES.md`. Company names and public URLs only, no personal data.
+non-shops that should be marked Skip. Assembled once by Claude from public pages, not by Shreyas
+clicking through sites; each source is recorded in `SOURCES.md`. Company names and public URLs only, no personal data.
 
 ## Slices
 
-Roughly one slice a day. If late, cut slice 10 first, then drop the second model from slice 9.
-Slice 9 itself is the headline and is not cut. Never cut the learning steps.
+Roughly one slice a day. If late, cut slice 10 first, then shrink slice 9 to one model. Slice 9 is
+the headline and is never cut entirely. Never cut the learning steps.
 
 **Slice 0 - Setup.**
 Choose a free model and record it and its limits in `MODELS.md`. `uv` project, `.env.example`,
@@ -143,18 +141,17 @@ team, no personal names. Code checks word count and that at least one checked Si
 Streamlit screen to approve, edit or reject, saving both versions.
 
 **Slice 7 - Full run and Answer key.**
-Run all 100 Stores. Build the Answer key for 50 of them (method: see Q17 above). Score StoreScout
-(full) against it. Everything goes in `NOTES.md`.
+Run all 100 Stores. Build the Answer key for 50 of them automatically (headless-browser tool list,
+plus the Verdict method decided in Q17). Record cost and time in `NOTES.md`.
 
 **Slice 8 - Demo app online.**
-Streamlit app that replays the saved run (no live model calls), deployed on a free host. Each Store
-has a "How it decided" panel: pages read in order, quotes that passed or failed the Evidence check,
-and the Checklist that led to the Verdict. Shreyas creates the hosting account.
+Streamlit app that replays the saved run (no live model calls), deployed on a free host, with a
+step-by-step trace panel per Store: pages read in order, quotes that passed or failed the check, and
+how the Verdict was reached. Shreyas creates the hosting account.
 
 **Slice 9 - Comparison and failures.**
-Run the two other approaches (AI does everything; no Evidence check) and both models on the 50
-Answer-key Stores. Fill the headline table, write "Where it fails", and publish the Answer key as a
-small open dataset in the repo (store names, public URLs, labels; no personal data; licence noted).
+Run the three approaches on two models against the 50-Store Answer key. Fill the comparison table,
+write "Where it fails", and publish the Answer key.
 
 **Slice 10 - Make it look good.**
 Streamlit theme, Store cards, colour-coded Checklist. Cut first if late.
@@ -172,5 +169,6 @@ accounts, CRM integration, follow-up tracking and reply funnels.
 - Some stores block bots in robots.txt. Those are skipped and counted, not worked around.
 - Free-tier rate limits can make 100 Stores slow. Cache everything and run in small batches.
 - Fingerprints go out of date when tools change their scripts. Tests on saved pages catch it.
-- The Answer key covers 50 Stores. It is a small, real number; say so plainly, along with how the
-  Answer key was made.
+- The Answer key covers 50 Stores. It is a small, real number; say so plainly.
+- The headless browser can also miss tools that load only after a click or scroll. Say so in
+  "Where it fails".

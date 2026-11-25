@@ -1,10 +1,12 @@
 # Secrets
 .env
 
-# Local data (real store data and run results stay local until published on purpose)
+# Local data (real store data, caches, run logs)
 *.db
 *.sqlite
 cache/
+data/cache/
+logs/
 
 # Python
 __pycache__/

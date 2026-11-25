@@ -59,10 +59,23 @@ A Checklist line where a No means Skip, whatever the other answers.
 The overall decision for a Store: Contact, Maybe or Skip.
 _Avoid_: Tier, score, rating
 
+## How the agent is tested
+
 **Answer key**:
-The set of 50 Stores whose correct Signals and Verdicts are known independently of the agent, used to
-measure how often the agent is right.
-_Avoid_: Gold set, ground truth, labels, test set
+The trusted correct answers for a set of Stores (installed tools, Verdict), used to measure how
+often each approach is right.
+_Avoid_: Ground truth, gold set, labels
+
+**Approach**:
+One way of judging Stores that is compared against the others, such as "AI does everything" or
+"StoreScout (full)".
+_Avoid_: Variant, baseline, method
+
+**Made-up claim**:
+A claim whose quoted Evidence does not appear on the page it cites.
+_Avoid_: Hallucination (fine in interviews, but not as a project term)
+
+## Output
 
 **Draft**:
 A short first email from the Seller's rep to a Contact Store's team, waiting for a human to approve,
