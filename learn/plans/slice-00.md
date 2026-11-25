@@ -16,7 +16,7 @@
 ## Why it is needed
 
 Every later slice calls the AI hundreds of times. Without the cache, re-running the comparison in
-slice 9 would burn the free daily quota. Without the logs, we'd have no cost or time numbers for the
+slice 7 would burn the free daily quota. Without the logs, we'd have no cost or time numbers for the
 README.
 
 ## How data moves

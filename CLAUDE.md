@@ -34,7 +34,7 @@ tables over paragraphs, no lectures. Be honest and blunt when he asks for an opi
 
 ## Workflow: tickets plus the learning loop
 
-1. The spec is issue #1. `/to-tickets` turns it into **one ticket per slice** (slices 0-11 in the
+1. The spec is issue #1. `/to-tickets` turns it into **one ticket per slice** (slices 0-9 in the
    spec), with blocking links. A ticket and a slice are the same thing.
 2. Each ticket is built with the **slice loop** below, one at a time, in this conversation. The build
    step uses `/implement <ticket>` (test-first at the agreed seams, then code review).
@@ -137,12 +137,12 @@ Stop and ask for these: creating accounts and API keys (kept in `.env`, never co
 hosting account for the demo app, the 10 judge spot checks, making the repo public, posting anything
 publicly, recording the video, and any spending. Claude may commit and push to this private repo.
 
-## Ship gate (slice 11)
+## Ship gate (slice 9)
 
 1. README that opens with one sentence and one real number, then the comparison table, then a
    screenshot or GIF of the demo app.
 2. A shot list for a 60-90 second video. He records it.
-3. "Design decisions" (from `learn/DECISIONS.md`) and "Where it fails" (from the slice 9 write-up and
+3. "Design decisions" (from `learn/DECISIONS.md`) and "Where it fails" (from the slice 7 write-up and
    `NOTES.md`).
 4. `INTERVIEW.md`: 15 likely questions. Write only the questions; he answers them out loud in a
    `drill`.
@@ -159,8 +159,8 @@ the posts himself.
 His daily routine comes first: his job search.
 Project work fills the rest of the day.
 
-StoreScout timebox: slices 0-8 done and the demo app online by about 6 December 2026; ship gate
-shortly after. If late, cut slice 10 first, then shrink slice 9 to one model; slice 9 is never cut
+StoreScout timebox: slices 0-6 done and the demo app online by about 6 December 2026; ship gate
+shortly after. If late, cut slice 8 first, then shrink slice 7 to one model; slice 7 is never cut
 entirely, and the learning steps are never cut. If he says the daily routine or interviews are
 falling behind, stop feature work and go to the ship gate with what exists. Next project (AI answers
 on top of search) targets about 27 December 2026.

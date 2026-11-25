@@ -1,6 +1,6 @@
 # Project 1: StoreScout
 
-An AI prospecting agent for startups that sell tools to online stores. Timebox: 2 weeks. Slices 0-8
+An AI prospecting agent for startups that sell tools to online stores. Timebox: 2 weeks. Slices 0-6
 done and the demo app online by about 6 December 2026. Read `CLAUDE.md` first; its rules override
 anything here, including its learning system (the `learn/` folder and the per-slice loop). Business
 terms (Seller, Store, Signal, Evidence, Checklist, Verdict) are defined in `GLOSSARY.md`.
@@ -107,58 +107,22 @@ clicking through sites; each source is recorded in `SOURCES.md`. Company names a
 
 ## Slices
 
-Roughly one slice a day. If late, cut slice 10 first, then shrink slice 9 to one model. Slice 9 is
-the headline and is never cut entirely. Never cut the learning steps.
+Each slice is one GitHub ticket (sub-issues of #1, with "blocked by" links). Every slice ends with
+something that runs. Roughly one slice a day. If late, cut slice 8 first, then shrink slice 7 to one
+model. Slice 7 is the headline and is never cut entirely. Never cut the learning steps.
 
-**Slice 0 - Setup.**
-Choose a free model and record it and its limits in `MODELS.md`. `uv` project, `.env.example`,
-`.gitignore` (database and `.env` excluded), `llm.py` with logging, caching and retry, tests for the
-cache. `SOURCES.md` noting the rules for fetching store pages (robots.txt, user agent, delays).
-
-**Slice 1 - Fetch tool and Store list.**
-Fetch a public page politely (robots.txt check, honest user agent, delay, on-disk cache), keep the raw
-HTML for code checks and clean text for the AI. Build the 100-Store CSV. Tests on a few saved pages.
-
-**Slice 2 - Tech Signals by code.**
-A fingerprint file (pattern → tool, about 20 tools: platform, chat/helpdesk, reviews). Detect them in
-the raw HTML, each with the matching snippet as Evidence. Tests on saved pages.
-
-**Slice 3 - AI reader agent.**
-Hand-written loop: given a Store URL, the model may fetch pages on that site up to a step limit and
-returns Read Signals (what they sell, price range, catalogue size, support-load signs) as a pydantic
-model, each with a source URL and quote. Log every step.
-
-**Slice 4 - Evidence check.**
-Code checks every quote against the cached page text and drops claims that fail. Record the drop
-count per Store in `NOTES.md`.
-
-**Slice 5 - Seller config and Checklist.**
-A YAML file per Seller: what it sells, the Checklist lines, which lines are Deal-breakers. Code
-answers each line Yes / No / Can't tell from the Signals and gives the Verdict (Contact / Maybe /
-Skip). The AI writes a one-line plain-English reason.
-
-**Slice 6 - Email drafts.**
-For Contact Stores: subject plus 3 lines, under 90 words, written as the Seller's rep to the Store's
-team, no personal names. Code checks word count and that at least one checked Signal is used. A small
-Streamlit screen to approve, edit or reject, saving both versions.
-
-**Slice 7 - Full run and Answer key.**
-Run all 100 Stores. Build the Answer key for 50 of them automatically (headless-browser tool list,
-plus the Verdict method decided in Q17). Record cost and time in `NOTES.md`.
-
-**Slice 8 - Demo app online.**
-Streamlit app that replays the saved run (no live model calls), deployed on a free host, with a
-step-by-step trace panel per Store: pages read in order, quotes that passed or failed the check, and
-how the Verdict was reached. Shreyas creates the hosting account.
-
-**Slice 9 - Comparison and failures.**
-Run the three approaches on two models against the 50-Store Answer key. Fill the comparison table,
-write "Where it fails", and publish the Answer key.
-
-**Slice 10 - Make it look good.**
-Streamlit theme, Store cards, colour-coded Checklist. Cut first if late.
-
-**Slice 11 - Ship gate.** As defined in `CLAUDE.md`. The README numbers are real totals only.
+| Slice | Ticket | Blocked by | What works at the end |
+|---|---|---|---|
+| 0 - Setup and AI gateway | #2 | none | `uv` project, `llm.py` (cache, retry, log) with tests, `MODELS.md`, `SOURCES.md` |
+| 1 - Judge one Store, code only | #3 | 0 | Polite fetcher, fingerprint file, Seller config, Checklist and Verdict; one URL in, Verdict with Evidence out. Reading lines answer Can't tell for now |
+| 2 - Store list and batch run | #4 | 1 | The 100-Store list with sources; all judged code-only and saved to SQLite |
+| 3 - AI reader with Evidence check | #5 | 1 | Hand-written agent loop adds Read Signals; every quote checked, Made-up claims dropped and counted; every step logged |
+| 4 - Drafts and review screen | #6 | 3 | Drafts for Contact Stores (under 90 words, at least one checked Signal); Streamlit approve / edit / reject |
+| 5 - Full run and Answer key | #7 | 2, 3 | All 100 with the AI reader; headless-browser tool list and judge Verdicts for 50; Shreyas spot-checks 10 |
+| 6 - Demo app online | #8 | 4, 5 | Replay app with Store cards, Checklist, Evidence, Draft and trace panel, deployed free. **6 Dec target** |
+| 7 - Comparison and Where it fails | #9 | 5, 6 | Three Approaches on two models scored against the Answer key; table in the app; failure write-up; Answer key published |
+| 8 - Make it look good | #10 | 6 | Theme, cards, colours. Cut first if late |
+| 9 - Ship gate | #11 | 7 | As defined in `CLAUDE.md`. README numbers are real totals only |
 
 ## Out of scope
 
