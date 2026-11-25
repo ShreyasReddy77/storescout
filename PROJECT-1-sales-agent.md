@@ -81,7 +81,9 @@ How each column is measured, with no manual clicking through websites:
 - **Wrong tools:** the Answer key for installed tools comes from loading each page in a real headless
   browser and recording every script it loads, including ones added after page load. Claims are
   compared against that.
-- **Correct Verdict:** see open decision Q17 below.
+- **Correct Verdict:** a larger model acts as judge on the 50 Answer-key Stores. Shreyas checks 10
+  of its judgements once (about 30 minutes, reading a summary card per Store and marking agree or
+  disagree, no browsing), so the judge itself is tested and its agreement rate is reported.
 - **Cost and time:** from `llm.py` logs.
 - **Non-shops:** how many of the 5 deliberate non-shops were correctly marked Skip.
 

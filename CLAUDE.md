@@ -146,3 +146,17 @@ His 12-week plan started on 23 November 2026. His daily routine comes first: his
 Learning steps make each slice slower. If a project runs over, cut slices from the end of its spec,
 never the learning steps. If he says the daily routine or interviews are falling behind, stop feature
 work and go to the ship gate with what exists.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on ShreyasReddy77/storescout. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root; decisions in `learn/DECISIONS.md` (not `docs/adr/`). See `docs/agents/domain.md`.
