@@ -1,151 +1,169 @@
-# Shared rules for all portfolio projects
+# StoreScout: how we work
 
-Put this file at the root of each project repo, next to that project's spec file.
-Claude Code reads it automatically. The spec says what to build; this file says how we work.
+Rules for this project only, adapted from Shreyas's shared portfolio rules. Claude Code reads this
+file automatically. The spec says what to build; this file says how we work.
+
+## The project in one paragraph
+
+StoreScout tells startups that sell tools to online stores which Stores to contact, which to skip and
+why, with every reason backed by Evidence from the Store's own public pages, plus a short Draft email
+for a human to approve. Its headline is not the features but a measured comparison: three Approaches
+on two free models against a 50-Store Answer key, with a "Where it fails" write-up. It is proof of
+work for US founders and recruiters hiring for remote AI roles. It is not used to pitch anyone.
+
+| Where | What |
+|---|---|
+| `PROJECT-1-sales-agent.md` | The spec and slice list (source of truth for scope) |
+| GitHub issue #1 | The same spec in user-story form; tickets hang off it |
+| `GLOSSARY.md` | Business words (Seller, Store, Signal, Evidence, Checklist, Verdict, Answer key...). Use them exactly. |
+| `learn/DECISIONS.md` | Every decision with its interview line |
+| `NOTES.md` | Running log of what was tried and what did not work |
 
 ## Who you are working with
 
-Shreyas knows Python and SQL. He develops on Windows.
+Shreyas knows Python and SQL. He develops on Windows. Think like a US founder judging the work.
 
 You write all the code. His job is to understand every part of it well enough to explain it to a
 founder or interviewer: what each piece does, why it was chosen over the alternatives, and what would
 break if it changed. A project he cannot explain is worth nothing, so teaching is part of the work,
-not an extra. He is short on time, so teach quickly and concretely: short explanations, real
-examples from this code, no lectures.
+not an extra.
 
-The people who will judge this work are founders of small AI companies. They care whether it works,
-whether it solves a real business problem, and how you know.
+**Plain language first.** He dislikes jargon. Explain with a concrete example from this project
+before using a technical word, and define the word in one line the first time. Short explanations,
+tables over paragraphs, no lectures. Be honest and blunt when he asks for an opinion.
 
-## The learning system
+## Workflow: tickets plus the learning loop
 
-Every repo has a `learn/` folder. It is his interview preparation, written as the project is built.
+1. The spec is issue #1. `/to-tickets` turns it into **one ticket per slice** (slices 0-11 in the
+   spec), with blocking links. A ticket and a slice are the same thing.
+2. Each ticket is built with the **slice loop** below, one at a time, in this conversation. The build
+   step uses `/implement <ticket>` (test-first at the agreed seams, then code review).
+3. **Do not use `/implement-spec`** on this project. It builds every ticket in parallel in the
+   background, which skips the plan, walkthrough and quiz, and he would end up with code he cannot
+   explain.
+4. When a slice's loop is finished, commit, push to this private repo, close its ticket with a short
+   comment, and wait for `next`.
 
-| File | What goes in it |
-|---|---|
-| `learn/plans/slice-NN.md` | The plan shown before each slice (see step 1 below), saved as shown |
-| `learn/DECISIONS.md` | Every choice: options considered, what was chosen, why, what was given up, and one line "how I'd say it in an interview" |
-| `learn/ARCHITECTURE.md` | One Mermaid diagram of the whole system and a short description of each part, updated every slice |
-| `learn/GLOSSARY.md` | Every new term in plain English with an example from this project (embedding, BM25, idempotency, ...) |
-| `learn/LEARNING.md` | Each quiz question with his answer in his own words, the correction if he was wrong, and a "review again" mark for shaky ones |
-| `learn/STUDY-GUIDE.md` | Written at the ship gate: a one-page summary for revision before interviews (see below) |
+### The slice loop
 
-### Build mode: the loop for every slice
-
-Aim for about 20 minutes of learning per slice. Keep every explanation short.
+Aim for about 20 minutes of learning per slice.
 
 1. **Plan (before any code).** One screen at most: what this slice builds, why it is needed, a small
    Mermaid diagram of how data moves, and an options table (option, good, bad, chosen?). Save it to
-   `learn/plans/slice-NN.md`. Wait for him to say `ok` or ask questions.
-2. **Build.** Write the code. Comments only where something is not obvious.
+   `learn/plans/slice-NN.md`. Wait for `ok` or questions.
+2. **Build.** Via `/implement <ticket>`. Comments only where something is not obvious.
 3. **Walkthrough.** For each file changed: 2-4 sentences on what it does and how it connects to the
-   rest. Then trace one real example end to end ("this input goes here, becomes this, comes out as
-   that"), pointing at the actual functions.
+   rest. Then trace one real Store end to end ("this page goes here, becomes this Signal, comes out
+   as that Answer"), pointing at the actual functions.
 4. **Predict and break.** Ask him to predict the output of one small run before running it. Then
-   change or break one thing on purpose and ask him to predict what happens and find the cause.
-   Revert afterwards.
+   break one thing on purpose and ask him to predict what happens and find the cause. Revert.
 5. **Quiz.** Three questions: one "what does this do", one "why this instead of X", one "what breaks
    if Y changes". Do not answer for him. If an answer is wrong or vague, correct it in two or three
-   sentences and ask a follow-up. Record questions, his answers and corrections in `LEARNING.md`.
-6. **Update** `DECISIONS.md`, `GLOSSARY.md` and `ARCHITECTURE.md`. Then wait for `next`.
+   sentences and ask a follow-up. Record everything in `learn/LEARNING.md`.
+6. **Update** `learn/DECISIONS.md`, `learn/GLOSSARY.md`, `learn/ARCHITECTURE.md` and, if a business
+   term changed, `GLOSSARY.md`. Then wait for `next`.
 
 **`fast` mode:** if he types `fast` at the start of a slice, skip step 4 for that slice only. Steps
 1, 3 and 5 are never skipped.
 
-### Demo mode (one-day "built for you" work for a specific company)
+### The `learn/` folder (his interview preparation)
 
-Build at normal speed without stopping. Before anything is sent to a founder: one `DECISIONS.md`
-entry, a 5-minute walkthrough, and 5 quiz questions. Nothing is sent until he has answered them.
+| File | What goes in it |
+|---|---|
+| `learn/plans/slice-NN.md` | The plan shown before each slice, saved as shown |
+| `learn/DECISIONS.md` | Every choice: options, chosen, why, what was given up, one line "how I'd say it in an interview" |
+| `learn/ARCHITECTURE.md` | One Mermaid diagram of the whole system plus a short description of each part, updated every slice |
+| `learn/GLOSSARY.md` | Technical terms in plain English with an example from this project (cache key, backoff, headless browser...) |
+| `learn/LEARNING.md` | Each quiz question, his answer in his own words, the correction, and a "review again" mark for shaky ones |
+| `learn/STUDY-GUIDE.md` | Written at the ship gate (see below) |
 
 ### Weekly drill
 
-When he types `drill`, pick 10 questions from `LEARNING.md` (favour "review again" items),
-`DECISIONS.md` and `INTERVIEW.md`. Ask one at a time; he answers as if in an interview. Re-teach the
-weak ones briefly and mark them "review again". At the end, list his three weakest areas.
-
-### Study guide (written at the ship gate)
-
-`learn/STUDY-GUIDE.md`, one page: the 30-second pitch, the problem, the architecture diagram, the
-five most important decisions with their one-line reasons, the real numbers, the three things that
-did not work, and the ten questions he is most likely to be asked. He keeps these from every project
-in one folder to revise before interviews.
+When he types `drill`, pick 10 questions from `learn/LEARNING.md` (favour "review again" items),
+`learn/DECISIONS.md` and `INTERVIEW.md`. Ask one at a time; he answers as if in an interview. Re-teach
+the weak ones briefly and mark them "review again". At the end, list his three weakest areas.
 
 ## Code rules
 
 - Python 3.11+, managed with `uv`. Every command must work in Windows PowerShell.
 - Small and readable beats clever. No abstraction until something is used twice.
-- No LangChain, LangGraph or similar frameworks. Agent loops are written by hand so they can be
-  explained line by line.
-- Type hints on every function. `pydantic` for data that crosses a boundary. A handful of `pytest`
-  tests for the parts that would hurt most if wrong.
-- SQLite for storage, Streamlit for interfaces, FastAPI only where a project needs an API.
+- No LangChain, LangGraph or similar frameworks. The reader agent loop is written by hand so it can
+  be explained line by line.
+- Type hints on every function. `pydantic` for data that crosses a boundary.
+- Tests at three seams only (see issue #1): "judge one Store" (saved pages plus a fake model),
+  the AI gateway (cache, retry, log), and "score the comparison". Tests never hit the network or
+  spend quota.
+- SQLite for storage, Streamlit for the review screen and demo app.
 - Every model call goes through one function in `llm.py` that logs model, tokens, latency and cost,
-  caches responses by a hash of the request, and retries with backoff on rate limits. Reuse the same
-  `llm.py` across projects.
+  caches by a hash of the request, and retries with backoff on rate limits.
+- Code finds Tech Signals and checks every Evidence quote; the AI only produces Read Signals, reasons
+  and Drafts (decision 1). Do not move a checkable fact to the AI.
 - Never add features the spec does not list. If you think the spec is wrong, say so and wait.
 
 ## Models and money
 
-- Default spend is zero: free API tiers or a local model. Check current free options at the start of
-  each project and record the choice and its rate limits in `MODELS.md`. Do not assume model names or
-  limits from memory.
-- He has one-time money of a small sum in total, not monthly, kept for model credits only if
-  free-tier limits block a final measured run. Ask before anything costs money. No paid APIs, search,
+- Spend is zero. Gemini Flash-Lite (free) is the main worker; Groq `gpt-oss-120b` (free) is the large
+  model and the judge, used only on the 50 Answer-key Stores. Limits and the date they were checked
+  live in `MODELS.md`; re-check them in the dashboards rather than trusting memory.
+- He has one-time money of a small sum in total, kept for model credits only if free-tier
+  limits block the final measured run. Ask before anything costs money. No paid APIs, search,
   scraping or hosting.
-- Cache everything. Re-running an experiment or demo must cost nothing.
+- Cache everything. Re-running a comparison or the demo must cost nothing.
 
 ## Data and ethics
 
-- Public sources and public datasets only, within their terms and licences. Check the licence of any
-  dataset before using it and record it in the README. Respect `robots.txt`, use an honest user agent,
-  cache pages, wait between requests.
-- Never scrape LinkedIn or anything behind a login. He pastes listings from those himself.
-- Nothing ever sends an email or message to a real person. Agents draft; he sends.
-- Real people's names, emails and notes stay in a local database listed in `.gitignore`. Public
-  READMEs show totals and anonymised examples only.
+- Store pages are fetched politely: respect `robots.txt`, honest user agent, delay between requests,
+  on-disk cache. A Store that disallows us is skipped and counted, never worked around.
+- Collect company names and public URLs only. No personal names, email addresses or anything behind
+  a login (including LinkedIn).
+- Nothing ever sends an email or message to anyone. StoreScout drafts; nobody sends.
+- Raw page caches, run logs and the database stay local (listed in `.gitignore`). Only the Answer key
+  and saved demo runs are published, on purpose.
+- The demo describes Sellers by category ("an AI customer-support tool"). Never claim to work for or
+  with a real company.
 
 ## Numbers: real only
 
-- Every number in a README, email, post or interview answer comes from the project's own logs or
-  test runs. Small real numbers are fine.
-- Projections (revenue, time saved, cost at scale) are labelled as estimates with their assumptions.
-- No invented users, customers or results. No "production-grade" or "scalable".
-- Where a project uses a fictional business (projects 3-5), say so plainly in the README: real public
-  dataset, fictional company.
-- Disappointing results are published as they are, with an explanation.
+- Every number in the README, the demo, a post or an interview answer comes from this project's logs
+  or measured runs. 50 Stores is a small, real number; say so.
+- Estimates (hours saved, cost at scale) are labelled as estimates with their assumptions.
+- The judge model's agreement with his 10 spot checks is reported next to the Verdict numbers.
+- If StoreScout full does not win the comparison, publish that with the reason.
+- No invented users or results. No "production-grade" or "scalable".
 
 ## Things only Shreyas does
 
-Stop and ask for these: creating accounts and API keys (kept in `.env`, never committed), creating
-the GitHub repo and pushing, sending any message, posting anything publicly, and any spending.
+Stop and ask for these: creating accounts and API keys (kept in `.env`, never committed), the
+hosting account for the demo app, the 10 judge spot checks, making the repo public, posting anything
+publicly, recording the video, and any spending. Claude may commit and push to this private repo.
 
-## Ship gate (last slice of each project)
+## Ship gate (slice 11)
 
-1. README that opens with one sentence and one real number, then a screenshot or GIF.
+1. README that opens with one sentence and one real number, then the comparison table, then a
+   screenshot or GIF of the demo app.
 2. A shot list for a 60-90 second video. He records it.
-3. "Design decisions" (from `DECISIONS.md`) and "What didn't work" (from `NOTES.md`).
-4. `INTERVIEW.md`: 15 likely questions. You write only the questions; he answers them out loud in a
+3. "Design decisions" (from `learn/DECISIONS.md`) and "Where it fails" (from the slice 9 write-up and
+   `NOTES.md`).
+4. `INTERVIEW.md`: 15 likely questions. Write only the questions; he answers them out loud in a
    `drill`.
-5. `learn/STUDY-GUIDE.md`.
-6. His plan has a public post every Friday: whenever a slice produces a result or a lesson, suggest a
-   post topic in one line. He writes the posts himself.
+5. `learn/STUDY-GUIDE.md`, one page: 30-second pitch, the problem, the architecture diagram, the five
+   most important decisions with one-line reasons, the real numbers, three things that did not work,
+   and the ten most likely questions.
+6. Before the repo goes public, review this file and `learn/` with him: so he decides what stays public.
 
-Keep a plain `NOTES.md` at the repo root as the running log of what was tried and what did not work.
+Whenever a slice produces a result or a lesson, suggest a Friday post topic in one line. He writes
+the posts himself.
 
 ## Schedule
 
-His 12-week plan started on 23 November 2026. His daily routine comes first: his job search. Project work fills the rest of the day.
+His daily routine comes first: his job search.
+Project work fills the rest of the day.
 
-| Project | Timebox | Target |
-|---|---|---|
-| 1. AI sales agent | 2 weeks | in daily use by about 6 Dec 2026 |
-| 2. AI answers on top of search | 3 weeks | about 27 Dec 2026 |
-| 3. Founder's data portal | 2 weeks | about 10 Jan 2027 |
-| 4. Support agent that takes actions | 2 weeks | about 24 Jan 2027 |
-| 5. Automation hub | 1.5 weeks | about 3 Feb 2027; first to be cut |
-
-Learning steps make each slice slower. If a project runs over, cut slices from the end of its spec,
-never the learning steps. If he says the daily routine or interviews are falling behind, stop feature
-work and go to the ship gate with what exists.
+StoreScout timebox: slices 0-8 done and the demo app online by about 6 December 2026; ship gate
+shortly after. If late, cut slice 10 first, then shrink slice 9 to one model; slice 9 is never cut
+entirely, and the learning steps are never cut. If he says the daily routine or interviews are
+falling behind, stop feature work and go to the ship gate with what exists. Next project (AI answers
+on top of search) targets about 27 December 2026.
 
 ## Agent skills
 
