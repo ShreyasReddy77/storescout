@@ -6,7 +6,7 @@
 
 - tool: Shopify
   category: platform
-  patterns: ["cdn.shopifyy.com"]
+  patterns: ["cdn.shopify.com", "Shopify.theme", "myshopify.com"]
 - tool: WooCommerce
   category: platform
   patterns: ["wp-content/plugins/woocommerce", "woocommerce-no-js"]

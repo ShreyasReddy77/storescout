@@ -37,6 +37,8 @@ def test_a_store_with_a_gorgias_script_already_has_a_support_tool_so_skip(tmp_pa
 
     result = judge_store("https://candles.example", SELLER, fetcher)
 
+    shopify = next(a for a in result.answers if a.line_id == "on_shopify")
+    assert shopify.value == "Yes"  # So the Skip below comes from Gorgias, not a missed platform.
     support = next(a for a in result.answers if a.line_id == "no_support_tool")
     assert support.value == "No"
     assert "gorgias.chat" in support.evidence[0].snippet
