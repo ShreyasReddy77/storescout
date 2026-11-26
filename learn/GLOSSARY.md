@@ -19,3 +19,11 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Seam** | The outside edge of a part, where tests check it without looking inside | Tests call `Gateway.complete()` and read `call_log()`; they don't poke at internals |
 | **OpenAI-compatible API** | Different providers accepting the same request format | Gemini and Groq both work with the `openai` client; only `base_url` changes |
 | **`.env` file** | A local file holding secret keys, never committed to git | `GEMINI_API_KEY`, `GROQ_API_KEY` |
+| **robots.txt** | A sign on a website's door saying which bots may read which pages | One per **address**: allbirds.com and www.allbirds.com each have their own, so we read both |
+| **Redirect** | A website saying "not here, go to this address instead" | allbirds.com sends us to www.allbirds.com |
+| **User agent** | The name a program gives when it asks for a page | `StoreScout/0.1 (research project; +github link)`: honest, not pretending to be a browser |
+| **Page source (raw HTML)** | The full text a browser downloads, including hidden script lines | allbirds: 873,775 characters; where clues like `cdn.shopify.com` live |
+| **Clean text** | Only the words a shopper sees; scripts and tags removed | allbirds: 93,690 characters (about 9x smaller); what the AI reader will use |
+| **Fingerprint** | A clue text that proves a Store uses a tool | `gorgias.chat` means Gorgias; listed in `fingerprints.yaml` |
+| **YAML** | A plain-text settings file that people can read and edit | `sellers/ai_support.yaml` holds the Checklist |
+| **Mock transport (fake web server)** | A pretend internet for tests, serving saved pages | `httpx.MockTransport` in `tests/test_judge.py` |

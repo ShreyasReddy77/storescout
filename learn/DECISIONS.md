@@ -107,3 +107,57 @@ no text. What then?
 
 **How I'd say it in an interview:** "A cache makes mistakes permanent, so I only cache answers that
 are actually usable."
+
+## 9. Fetch with `httpx` and read the raw source, not a hidden browser (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`httpx` (plain download of the page)** | Small, fast, easy timeouts; tool scripts on Shopify Stores are mostly in the raw source | Misses tools that load only after other scripts run | **Yes** |
+| Headless browser (Playwright) | Sees everything a real browser sees | Heavy and slow; a big install for 100 Stores | No (revisit if slice 2 shows misses) |
+| Python's built-in `urllib` | No package | Clumsy errors and redirects | No |
+
+**How I'd say it in an interview:** "Most store tools leave a script tag in the raw HTML, so a plain
+download finds them fast; I'd only add a real browser if the measured misses justified it."
+
+## 10. Follow redirects by hand and check robots.txt at every hop (26 Nov 2026, from code review)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| Let `httpx` follow redirects automatically | No code | Only the first address's robots.txt is checked; allbirds.com -> www.allbirds.com would skip the second | No |
+| **Follow each redirect ourselves, check robots.txt for every address** | Never reads a page a Store asked bots not to read; a test guards it | About ten more lines | **Yes** |
+
+**How I'd say it in an interview:** "Code review caught that an automatic redirect skipped the
+robots check on the new address, so the scraper could have been rude without anyone noticing. Now
+every hop is checked, and a test proves it."
+
+## 11. Save pages and robots.txt on disk as files (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Files in `data/pages/<address>/` (`.html` raw source, `.txt` visible words, `.url` real address, `robots.txt`)** | Easy to open and inspect; a re-run makes zero requests (measured: 0 for allbirds) | Many small files; a Store that blocks us later isn't noticed until the saved copy is deleted | **Yes** |
+| SQLite (like the AI cache) | One file | Hard to eyeball a page | No |
+| Re-download robots.txt every run | Notices new blocks at once | Re-runs cost requests and crash offline | No |
+
+**How I'd say it in an interview:** "Every page is fetched once and saved, so experiments re-run for
+free and offline."
+
+## 12. Tool clues and the Seller's Checklist live in YAML files (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`fingerprints.yaml` (24 tools) and `sellers/ai_support.yaml`** | Adding a tool or a Seller is editing a list, not code; the Seller file is checked for typos when it loads | Needs `pyyaml` | **Yes** |
+| Python dicts in code | No package | Every change is a code change | No |
+
+**How I'd say it in an interview:** "The Seller's rules are data, so a second Seller is a new file,
+and a typo in it fails loudly at load time instead of silently changing every Verdict."
+
+## 13. "Not found" answers No, and the Verdict rule is fixed code (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Clue not found -> No; a Deal-breaker No -> Skip; all important Yes -> Contact; else Maybe** | Same input, same Verdict; easy to explain | A broken clue silently turns good Stores into Skip (shown in the break exercise); tests must check the reason, not only the Verdict | **Yes** |
+| Clue not found -> Can't tell | Never wrongly says No | Non-Shopify Stores would never be Skip | No |
+| A weighted score | Fine-grained | Hard to explain why a Store got 63 | No |
+
+**How I'd say it in an interview:** "A Checklist with Deal-breakers instead of a score: every Verdict
+can be explained line by line, with Evidence."
