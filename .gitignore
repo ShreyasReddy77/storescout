@@ -14,5 +14,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Saved Store pages (fetch cache)
-data/pages/
+# Saved Store pages (fetch cache), the database and run logs
+data/

@@ -14,7 +14,7 @@ import httpx
 import yaml
 from pydantic import BaseModel, model_validator
 
-from storescout.fetch import Fetcher
+from storescout.fetch import EarlierFetchError, Fetcher
 from storescout.signals import (
     Category,
     Evidence,
@@ -92,6 +92,8 @@ def judge_store(url: str, seller: Seller, fetcher: Fetcher) -> StoreResult:
     home = home_url(url)
     try:
         page = fetcher.fetch(home)
+    except EarlierFetchError as error:  # Already holds the earlier run's error text.
+        return StoreResult(url=home, verdict=None, error=str(error))
     except httpx.HTTPError as error:  # Site down, domain gone, 404 home page, timeout...
         return StoreResult(url=home, verdict=None, error=f"{type(error).__name__}: {error}")
     if page is None:

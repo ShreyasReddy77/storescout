@@ -30,6 +30,10 @@ class Page(BaseModel):
     text: str
 
 
+class EarlierFetchError(httpx.HTTPError):
+    """This page failed in an earlier run; the message is that run's error."""
+
+
 class Fetcher:
     def __init__(
         self,
@@ -56,7 +60,21 @@ class Fetcher:
 
     def fetch(self, url: str) -> Page | None:
         """The page, from the disk cache if we have it. None if robots.txt disallows us, on the
-        Store's own host or on any host it redirects to. Page.url is where the page really is."""
+        Store's own host or on any host it redirects to. Page.url is where the page really is.
+
+        A failed download is remembered on disk too, so a re-run does not hit a dead site again.
+        To retry it, delete its folder in data/pages/."""
+        error_path = self._cache_path(url).with_suffix(".error")
+        if error_path.exists():
+            raise EarlierFetchError(error_path.read_text(encoding="utf-8"))
+        try:
+            return self._fetch(url)
+        except httpx.HTTPError as error:
+            error_path.parent.mkdir(parents=True, exist_ok=True)
+            error_path.write_text(f"{type(error).__name__}: {error}", encoding="utf-8")
+            raise
+
+    def _fetch(self, url: str) -> Page | None:
         if not self.allowed(url):
             return None
         html_path = self._cache_path(url)

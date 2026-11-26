@@ -14,3 +14,18 @@ Running log of what was tried and what did not work.
   robots.txt is now saved on disk too, so a fully cached re-run makes zero requests. Five reviews
   fingerprints were bare domains that would also match ordinary links; tightened, but the new
   patterns are not yet checked against real Stores (slice 2).
+- 26 Nov 2026: Slice 2. First batch run over `stores.csv` (101 entries, run `2026-11-26T14:04:38`):
+  95 judged (Maybe 57, Skip 38, Contact 0 because the reading lines are still Can't tell),
+  0 blocked by robots.txt, 6 fetch failures: 5 bot shields refusing our honest user agent
+  (403 on Rebecca Minkoff, Manscaped, Billie, United By Blue; 429 on Bombas, on the very first
+  request) and 1 dead domain (the-outrage.com). All 5 Non-shops came out Skip. 89 of 95 judged
+  Stores run on Shopify. A re-run made zero requests (checked with a fetcher whose network
+  raises an error) but still took about 2 minutes: the case-insensitive search of 24 tools'
+  clues over pages of up to ~1 MB is the slow part (~0.25 s per Store). Failures are now saved
+  on disk like pages, so a re-run does not knock on a site that refused us; delete its folder in
+  `data/pages/` to retry.
+- 26 Nov 2026: Slice 2 reviews-clue check (the tightened clues from slice 1). Okendo's
+  `cdn-static.okendo.io` also matches Okendo's *referrals* script, so Bruvi is counted as having a
+  reviews app on referrals alone (Soko Glam and Then I Met You also have Yotpo, so no change for
+  them). Yotpo matched only a `dns-prefetch` hint (not a loaded script) on Rare Beauty and Velvet
+  Caviar, and Pipcorn's Yotpo loader has an empty id. To decide with Shreyas in the walkthrough.
