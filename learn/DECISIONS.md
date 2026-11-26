@@ -46,3 +46,64 @@ building?
 
 **How I'd say it in an interview:** "The idea isn't new. What's new is that I measured how often each
 approach invents facts, and picked the design from the numbers."
+
+## 4. Free models: Gemini 3.5 Flash-Lite as the worker, Groq gpt-oss-120b as the large model and judge (26 Nov 2026)
+
+**Question:** Which models, given spend must be zero?
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Gemini 3.5 Flash-Lite (free)** | Newest stable Flash-Lite; about 500 requests/day | Smaller model | **Yes: main worker** |
+| **Groq `openai/gpt-oss-120b` (free)** | Large and fast (0.5 s first call) | 1,000 requests/day, only 8,000 tokens/min | **Yes: large model and judge, 50 Answer-key Stores only** |
+| Gemini Flash (free) | Stronger | About 20 requests/day | No |
+| OpenRouter free models | Many choices | 50 requests/day; models vanish | No |
+
+**What was given up:** the strongest models. Exact model names are pinned (no "-latest") so runs
+can be repeated.
+
+**How I'd say it in an interview:** "I used a small free model for the bulk work and a larger free
+model only where quality mattered most, and I pinned exact model versions so my results are
+repeatable."
+
+## 5. One SQLite file for the cache and the call log (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **SQLite: `llm_cache` (answers) + `llm_calls` (one row per call)** | One file; totals are one SQL query | A little more code | **Yes** |
+| A JSON file per answer | Very simple | Thousands of files; totals need a script | No |
+
+**How I'd say it in an interview:** "Every call writes a log row, so cost and latency in the README
+are a SQL query over real calls, not estimates."
+
+## 6. One `openai` client for both providers (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`openai` client with a different `base_url` per provider** | One code path; swapping models is a name change | Only features both providers support | **Yes** |
+| Each provider's own package | Every provider feature | Two code paths to test and explain | No |
+
+**How I'd say it in an interview:** "Both providers speak the OpenAI format, so one client covers
+both and comparing models is a one-word change."
+
+## 7. Our gateway does all retrying; the library's own retries are off (26 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`max_retries=0` in the client; gateway waits 2, 4, 8, 16 s, gives up after 5 tries** | Every retry is ours, counted in `attempts`, testable with a fake sleep | We wrote the loop ourselves | **Yes** |
+| Let the `openai` library retry | No code | Hidden retries the log can't see | No |
+
+**How I'd say it in an interview:** "I wanted every retry visible in my logs, so the retry loop is
+mine and tested, not hidden inside a library."
+
+## 8. Never cache an empty answer (26 Nov 2026, from code review)
+
+**Question:** `gpt-oss-120b` is a reasoning model; it can spend all its tokens thinking and return
+no text. What then?
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| Cache whatever comes back | Simple | An empty answer is reused forever, silently spoiling every re-run | No |
+| **Raise `EmptyReply`, log it, don't cache** | The failure is visible and the next run tries again | Callers must handle one more error | **Yes** |
+
+**How I'd say it in an interview:** "A cache makes mistakes permanent, so I only cache answers that
+are actually usable."
