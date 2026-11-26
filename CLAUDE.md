@@ -44,6 +44,13 @@ tables over paragraphs, no lectures. Be honest and blunt when he asks for an opi
 4. When a slice's loop is finished, commit, push to this private repo, close its ticket with a short
    comment, and wait for `next`.
 
+### Resuming after a cleared session
+
+He clears the session at about 150k tokens. `PROGRESS.md` holds the exact state (slice, loop step,
+quiz answers so far, next step). When he types `resume`, read `PROGRESS.md`, the last section of
+`learn/LEARNING.md` and `git log --oneline -5`, then continue from its "Next step". Update
+`PROGRESS.md` after every loop step and every quiz answer, and commit it along with the slice work.
+
 ### The slice loop
 
 Aim for about 20 minutes of learning per slice.
