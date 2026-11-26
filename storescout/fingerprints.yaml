@@ -1,0 +1,80 @@
+# Known tools and the text each one leaves in a Store's page source (script URLs, globals).
+# A match is a Tech Signal; the text around the match is its Evidence.
+# Patterns are matched case-insensitively as plain text. Keep them specific: a pattern that also
+# appears in ordinary links or blog posts gives false matches.
+# Categories: platform, support (helpdesk or live chat), reviews.
+
+- tool: Shopify
+  category: platform
+  patterns: ["cdn.shopify.com", "Shopify.theme", "myshopify.com"]
+- tool: WooCommerce
+  category: platform
+  patterns: ["wp-content/plugins/woocommerce", "woocommerce-no-js"]
+- tool: BigCommerce
+  category: platform
+  patterns: ["cdn11.bigcommerce.com", "bigcommerce.com/s-"]
+- tool: Wix
+  category: platform
+  patterns: ["static.wixstatic.com", "static.parastorage.com"]
+- tool: Squarespace
+  category: platform
+  patterns: ["static1.squarespace.com", "assets.squarespace.com"]
+
+- tool: Gorgias
+  category: support
+  patterns: ["gorgias.chat", "config.gorgias.io"]
+- tool: Zendesk
+  category: support
+  patterns: ["static.zdassets.com", "zopim.com"]
+- tool: Intercom
+  category: support
+  patterns: ["widget.intercom.io", "js.intercomcdn.com"]
+- tool: Tidio
+  category: support
+  patterns: ["code.tidio.co"]
+- tool: Gladly
+  category: support
+  patterns: ["cdn.gladly.com"]
+- tool: Re:amaze
+  category: support
+  patterns: ["cdn.reamaze.com"]
+- tool: Kustomer
+  category: support
+  patterns: ["cdn.kustomerapp.com"]
+- tool: Richpanel
+  category: support
+  patterns: ["messenger.richpanel.com", "richpanel-app-messenger"]
+- tool: Freshchat
+  category: support
+  patterns: ["wchat.freshchat.com", "widget.freshworks.com"]
+- tool: LiveChat
+  category: support
+  patterns: ["cdn.livechatinc.com"]
+- tool: tawk.to
+  category: support
+  patterns: ["embed.tawk.to"]
+- tool: Drift
+  category: support
+  patterns: ["js.driftt.com"]
+
+- tool: Judge.me
+  category: reviews
+  patterns: ["cdn.judge.me", "cdnwidget.judge.me"]
+- tool: Yotpo
+  category: reviews
+  patterns: ["staticw2.yotpo.com", "cdn-widgetsrepository.yotpo.com"]
+- tool: Okendo
+  category: reviews
+  patterns: ["cdn-static.okendo.io", "okendo-reviews"]
+- tool: Stamped
+  category: reviews
+  patterns: ["cdn1.stamped.io", "cdn-stamped-io"]
+- tool: Loox
+  category: reviews
+  patterns: ["loox.io/widget", "loox.io/assets"]
+- tool: REVIEWS.io
+  category: reviews
+  patterns: ["widget.reviews.io", "widget.reviews.co.uk"]
+- tool: Trustpilot
+  category: reviews
+  patterns: ["widget.trustpilot.com"]

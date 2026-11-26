@@ -1,0 +1,38 @@
+# Seller #1: described by category only; StoreScout does not work for any real company.
+name: AI support tool
+product: >-
+  An AI customer-support tool for Shopify stores. It answers shoppers' order-status, shipping and
+  returns questions by chat and email, and hands hard cases to the Store's team.
+
+# Each line is answered Yes / No / Can't tell, with Evidence.
+#   check: uses_tool            Yes if the tool named in `target` is found in the page source
+#          no_tool_in_category  Yes if no tool of category `target` is found (No shows the one found)
+#          uses_category        Yes if any tool of category `target` is found
+#          read                 needs reading the page; answered Can't tell until the AI reader (slice 3)
+#   important: all important lines Yes gives Contact
+#   deal_breaker: a No here gives Skip, whatever else is true
+checklist:
+  - id: on_shopify
+    question: Does the Store run on Shopify?
+    check: uses_tool
+    target: Shopify
+    important: true
+    deal_breaker: true
+  - id: no_support_tool
+    question: Is the Store free of a helpdesk or live-chat tool?
+    check: no_tool_in_category
+    target: support
+    important: true
+    deal_breaker: true
+  - id: sells_physical_goods
+    question: Does it sell physical products that ship (so shoppers ask about orders and returns)?
+    check: read
+    important: true
+  - id: heavy_support_load
+    question: Are there signs of heavy support load (long FAQ, complex returns, many products)?
+    check: read
+    important: true
+  - id: has_reviews_app
+    question: Does it use a reviews app (a sign of an established Store)?
+    check: uses_category
+    target: reviews
