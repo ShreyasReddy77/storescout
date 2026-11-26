@@ -1,0 +1,103 @@
+"""Tests for the AI gateway seam: cache, retry and log. A fake provider stands in
+for Gemini and Groq, so these tests never touch the network or spend quota."""
+
+from pathlib import Path
+
+import pytest
+
+from storescout.llm import Gateway, Messages, ProviderReply, RateLimited
+
+MODEL = "gemini-3.5-flash-lite"
+HELLO = [{"role": "user", "content": "Say hello"}]
+
+
+class FakeProvider:
+    """Answers every request with a fixed reply and counts how often it was called."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def __call__(
+        self, model: str, messages: Messages, temperature: float, max_tokens: int | None
+    ) -> ProviderReply:
+        self.calls += 1
+        return ProviderReply(text="Hello!", input_tokens=12, output_tokens=3)
+
+
+def no_wait(seconds: float) -> None:
+    pass
+
+
+def test_two_identical_requests_make_one_provider_call_and_one_cache_hit(tmp_path: Path) -> None:
+    provider = FakeProvider()
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=provider, sleep=no_wait)
+
+    first = gateway.complete(MODEL, HELLO)
+    second = gateway.complete(MODEL, HELLO)
+
+    assert provider.calls == 1
+    assert first.text == second.text == "Hello!"
+    assert first.cached is False
+    assert second.cached is True
+
+
+class RateLimitedOnce(FakeProvider):
+    """Says "too many requests" the first time, then answers normally."""
+
+    def __call__(
+        self, model: str, messages: Messages, temperature: float, max_tokens: int | None
+    ) -> ProviderReply:
+        self.calls += 1
+        if self.calls == 1:
+            raise RateLimited("429 Too Many Requests")
+        return ProviderReply(text="Hello!", input_tokens=12, output_tokens=3)
+
+
+def test_a_rate_limit_then_success_gives_one_answer_after_a_retry(tmp_path: Path) -> None:
+    provider = RateLimitedOnce()
+    waits: list[float] = []
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=provider, sleep=waits.append)
+
+    result = gateway.complete(MODEL, HELLO)
+
+    assert result.text == "Hello!"
+    assert provider.calls == 2
+    assert waits == [2.0]
+
+
+def test_every_call_writes_a_log_row_with_model_tokens_latency_cost_and_cache_status(
+    tmp_path: Path,
+) -> None:
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=FakeProvider(), sleep=no_wait)
+
+    gateway.complete(MODEL, HELLO)
+    gateway.complete(MODEL, HELLO)
+
+    fresh, cached = gateway.call_log()
+    assert (fresh.model, fresh.input_tokens, fresh.output_tokens) == (MODEL, 12, 3)
+    assert (cached.model, cached.input_tokens, cached.output_tokens) == (MODEL, 12, 3)
+    assert fresh.cached is False and cached.cached is True
+    assert fresh.latency_ms >= 0 and cached.latency_ms >= 0
+    assert fresh.cost_usd == 0.0 and cached.cost_usd == 0.0  # both models are on free tiers
+    assert fresh.error is None
+
+
+class AlwaysRateLimited(FakeProvider):
+    def __call__(
+        self, model: str, messages: Messages, temperature: float, max_tokens: int | None
+    ) -> ProviderReply:
+        self.calls += 1
+        raise RateLimited("429 Too Many Requests")
+
+
+def test_a_call_that_never_succeeds_still_writes_a_log_row(tmp_path: Path) -> None:
+    waits: list[float] = []
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=AlwaysRateLimited(), sleep=waits.append)
+
+    with pytest.raises(RateLimited):
+        gateway.complete(MODEL, HELLO)
+
+    assert waits == [2.0, 4.0, 8.0, 16.0]
+    (row,) = gateway.call_log()
+    assert row.attempts == 5
+    assert row.error is not None and "429" in row.error
