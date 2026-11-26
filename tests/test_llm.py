@@ -101,3 +101,27 @@ def test_a_call_that_never_succeeds_still_writes_a_log_row(tmp_path: Path) -> No
     (row,) = gateway.call_log()
     assert row.attempts == 5
     assert row.error is not None and "429" in row.error
+
+
+class EchoModelProvider(FakeProvider):
+    """Answers with the model's name, so we can tell whose answer came back."""
+
+    def __call__(
+        self, model: str, messages: Messages, temperature: float, max_tokens: int | None
+    ) -> ProviderReply:
+        self.calls += 1
+        return ProviderReply(text=f"Hello from {model}", input_tokens=12, output_tokens=3)
+
+
+def test_the_same_question_to_two_models_is_never_answered_from_the_other_models_cache(
+    tmp_path: Path,
+) -> None:
+    provider = EchoModelProvider()
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=provider, sleep=no_wait)
+
+    small = gateway.complete("gemini-3.5-flash-lite", HELLO)
+    large = gateway.complete("openai/gpt-oss-120b", HELLO)
+
+    assert provider.calls == 2
+    assert small.text == "Hello from gemini-3.5-flash-lite"
+    assert large.text == "Hello from openai/gpt-oss-120b"
