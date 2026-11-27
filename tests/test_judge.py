@@ -82,3 +82,15 @@ def test_a_redirect_to_a_host_that_disallows_us_is_also_skipped(tmp_path: Path) 
 
     assert result.blocked_by_robots is True
     assert "www.brand.example/" not in requested  # The redirected-to page was never downloaded.
+
+
+def test_okendo_referrals_alone_is_not_a_reviews_app(tmp_path: Path) -> None:
+    # Okendo's referrals script shares an address with its reviews app (found on a real Store).
+    referrals = '<script src="https://cdn-static.okendo.io/referrals/js/referrals-api.js"></script>'
+    page = (PAGES / "gorgias_store.html").read_text().replace("</head>", referrals + "\n</head>")
+    fetcher = make_fetcher(tmp_path, {"/robots.txt": ALLOW_ALL, "/": page}, requested=[])
+
+    result = judge_store("https://coffee.example", SELLER, fetcher)
+
+    reviews = next(a for a in result.answers if a.line_id == "has_reviews_app")
+    assert reviews.value == "No"

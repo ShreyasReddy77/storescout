@@ -65,7 +65,7 @@
   patterns: ["staticw2.yotpo.com", "cdn-widgetsrepository.yotpo.com"]
 - tool: Okendo
   category: reviews
-  patterns: ["cdn-static.okendo.io", "okendo-reviews"]
+  patterns: ["okendo-reviews", "okendo.io/reviews-widget"]  # Not the bare domain: its referrals app uses it too.
 - tool: Stamped
   category: reviews
   patterns: ["cdn1.stamped.io", "cdn-stamped-io"]

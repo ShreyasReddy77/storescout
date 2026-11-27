@@ -29,3 +29,9 @@ Running log of what was tried and what did not work.
   reviews app on referrals alone (Soko Glam and Then I Met You also have Yotpo, so no change for
   them). Yotpo matched only a `dns-prefetch` hint (not a loaded script) on Rare Beauty and Velvet
   Caviar, and Pipcorn's Yotpo loader has an empty id. To decide with Shreyas in the walkthrough.
+- 27 Nov 2026: Correction to the entry above. After narrowing Okendo's clue to `okendo-reviews` /
+  `okendo.io/reviews-widget`, a re-run changed **no** Answers: Bruvi, Soko Glam and Then I Met You
+  all load Okendo's reviews widget too. The referrals script was only the *first* match, so it was
+  what the Evidence showed. Mistake: I judged from the snippet, which shows one match, instead of
+  searching the whole saved page. The narrower clue stays: the Evidence now quotes the reviews
+  widget, and a Store with referrals only would no longer count (a test guards it).
