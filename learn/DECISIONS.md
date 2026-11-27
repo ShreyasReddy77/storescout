@@ -205,3 +205,67 @@ can show the before and after of any fix."
 
 **How I'd say it in an interview:** "Failures are part of the result: 6 of 101 Stores couldn't be
 read, and the report says which and why."
+
+## 18. The reader asks for pages in plain JSON text, not built-in tool calling (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **JSON reply: `{"action": "open", "url": ...}` or `{"action": "finish", "signals": [...]}`** | Same on Gemini and Groq; `llm.py` unchanged, so every step is cached like any message | We parse the JSON ourselves; a garbled reply wastes one step | **Yes** |
+| Providers' built-in tool calling | Made for this | `llm.py` and its cache must change; the two providers differ in small ways | No |
+
+**How I'd say it in an interview:** "The agent loop is about 30 hand-written lines: the model replies
+open or finish in JSON, so it runs through my one cached gateway and a re-run costs nothing."
+
+## 19. At most 3 extra pages, 4 model calls per Store (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **3 extra pages; the 4th call may only finish** | 100 Stores x 4 = 400 calls, inside Gemini's 500 a day | Might miss a deep page | **Yes** |
+| 10 extra pages | Reads more | Up to 1,100 calls, over the daily limit | No |
+| Home page only | Cheapest | Support load lives on the FAQ and returns pages | No |
+
+**How I'd say it in an interview:** "The step limit comes from the free quota: four calls a Store
+keeps a 100-Store run inside 500 requests a day."
+
+## 20. The Evidence check: squash whitespace, ignore case, then exact match (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Collapse spaces and line breaks, ignore upper/lower case, then the quote must appear in the text of the page it names** | Strict and explainable; a real quote split over two lines still passes | One word changed means dropped, even if "true" | **Yes** |
+| Exact match, nothing tidied | Simplest | Drops real quotes: in the break-it test all 3 quotes were dropped | No |
+| Fuzzy match (close enough) | Forgives small slips | Hard to explain where "close enough" ends; lets near-made-up quotes in | No |
+
+**How I'd say it in an interview:** "The AI must quote; code checks the quote is really on that page
+and drops it otherwise, so a made-up claim can't reach a Verdict, and I count them per Store."
+What it can't do: prove the quote means what the model says ("Store Locator", see NOTES.md).
+
+## 21. "Sells physical goods" is a Deal-breaker; nothing found is Can't tell (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **A No (sells only software or services) gives Skip, reason "Not a shop"; no kept quote gives Can't tell** | Non-shops get Skip with a reason; a made-up or missing quote can't kill a real shop | Changes the Seller file | **Yes (Shreyas, A1)** |
+| Keep it important only | No change | A software company could end up Maybe | No |
+
+**How I'd say it in an interview:** "Missing is not the same as absent: if the reader finds nothing,
+the line says Can't tell, so the Store stays Maybe for a human instead of being skipped."
+
+## 22. The one-line reason is built by code (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Code joins the deciding lines: "Skip: Not a shop: sells ...", "Maybe: heavy support load (Can't tell)."** | Free; can't make anything up | Plain wording | **Yes (Shreyas, B1)** |
+| The AI writes it | Reads nicely | One more call per Store; could state something the Answers don't | No |
+
+**How I'd say it in an interview:** "The reason is assembled from the Answers, so it can never say
+something the Evidence doesn't."
+
+## 23. Prompt fix: open the FAQ first; a menu label is not a sign (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Change the prompt now** | graza.co re-run opened `/pages/faqs` and quoted a real returns policy instead of "Store Locator" | Tested on one Store only; slice 7 measures it properly | **Yes (Shreyas)** |
+| Leave it for slice 7 | A cleaner before and after | Known-weak Evidence behind a Contact | No |
+
+**How I'd say it in an interview:** "My first real run gave Contact on the quote 'Store Locator', a
+menu link. The check passed because the text was real, so I changed the prompt, and the next run
+quoted the returns policy."

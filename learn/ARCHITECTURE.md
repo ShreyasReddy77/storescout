@@ -8,8 +8,9 @@ flowchart LR
     B --> F[Polite fetcher fetch.py]
     F --> PC[(data/pages: html, txt, robots.txt)]
     F --> T[Tech Signals signals.py + fingerprints.yaml]
-    F --> R[AI reader agent - slice 3]:::planned
-    R --> EC[Evidence check by code - slice 3]:::planned
+    F --> R[AI reader agent reader.py]
+    R --> EC[Evidence check by code reader.py]
+    R --> AS[(SQLite: agent_steps)]
     T --> V[Checklist and Verdict judge.py + Seller YAML]
     EC --> V
     V --> D[Draft email - slice 4]:::planned
@@ -30,7 +31,8 @@ flowchart LR
 | Providers | **Connected (slice 0)** | Gemini 3.5 Flash-Lite (worker), Groq gpt-oss-120b (large model and judge). See `MODELS.md` |
 | Polite fetcher (`storescout/fetch.py`) | **Built (slice 1)** | Reads robots.txt for every address (including after redirects), honest user agent, 2 s delay; saves `.html`, `.txt`, `.url` and robots.txt in `data/pages/` so re-runs make zero requests |
 | Tech Signals (`storescout/signals.py`, `fingerprints.yaml`) | **Built (slice 1)** | Searches the raw source for 24 tools' clue texts; each hit carries the matched line as Evidence |
-| Judge (`storescout/judge.py`, `sellers/ai_support.yaml`) | **Built (slice 1)** | Answers each Checklist line (Yes / No / Can't tell), applies the Verdict rule, prints the result. Reading lines are Can't tell until slice 3 |
+| Judge (`storescout/judge.py`, `sellers/ai_support.yaml`) | **Built (slice 1, extended slice 3)** | Answers each Checklist line (Yes / No / Can't tell), applies the Verdict rule, builds a one-line reason by code. With `--read`, kept Read Signals answer the two reading lines; nothing found is Can't tell. "Sells physical goods" is a Deal-breaker (No = "Not a shop") |
+| AI reader (`storescout/reader.py`) | **Built (slice 3)** | Hand-written loop: the model sees the home page and its same-site links, replies `open` or `finish` in JSON, may open 3 more pages (at most 4 calls). Every quote is checked against the page text (spaces squashed, case ignored); failures are dropped and counted as Made-up claims. Every step is recorded. graza.co: 2 calls, 3 kept, 0 Made-up, Contact |
 | Store list (`stores.csv`, `SOURCES.md`) | **Built (slice 2)** | 101 Stores: name, public URL, category, source page. 5 are non-shops on purpose, to check they get Skip. No personal data |
-| Batch run (`storescout/batch.py`) | **Built (slice 2)** | Checks every row first, then judges one Store at a time, commits after each to `store_results`, `signals`, `answers` (stamped with `run_id`), saves failures with their reason, prints the summary. Latest: 95 of 101 judged, 57 Maybe, 38 Skip, 6 failed |
+| Batch run (`storescout/batch.py`) | **Built (slice 2)** | Checks every row first, then judges one Store at a time, commits after each to `store_results`, `signals`, `answers` (stamped with `run_id`), saves failures with their reason, prints the summary. Latest: 95 of 101 judged, 57 Maybe, 38 Skip, 6 failed. Still code only; `agent_steps` table added in slice 3, filled once the reader joins the batch (slice 5) |
 | Everything else | Planned | See the slice list in `PROJECT-1-sales-agent.md` |

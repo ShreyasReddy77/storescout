@@ -32,3 +32,10 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Commit** | Telling the database "save this for real now"; anything not committed is thrown away on a crash | `db.commit()` after every Store, so a crash at Store 60 keeps 59 |
 | **Validation** | Checking data has the right shape before using it | pydantic rejected `category: snacks` because only six categories are allowed |
 | **HTTP status code** | A website's three-digit reply to a request | 429 = "too many requests" (Bombas), 403 = "forbidden" (Manscaped and 3 others) |
+| **Agent loop** | A loop where the AI picks the next action, code does it and shows the result, until the AI says it is done | `read_store()`: the model says "open the FAQ", code fetches it, the model reads it, then says "finish" |
+| **JSON** | A plain-text format for labelled data that code can read | `{"action": "open", "url": "https://www.graza.co/pages/faqs"}` |
+| **Tool calling** | A built-in provider feature where the model asks your code to run a named function | Not used: it would mean rewriting `llm.py` and its cache (decision 18) |
+| **Step limit** | The most turns the agent gets before it must stop | 3 extra pages, at most 4 model calls per Store, so 100 Stores fit in Gemini's 500 a day |
+| **Prompt** | The instructions and text sent to the model | `INSTRUCTIONS` in `reader.py`; adding "open the FAQ first" made graza.co's reader open `/pages/faqs` |
+| **Normalise (whitespace)** | Tidying text the same way on both sides before comparing | `normalise()` turns "oil   in" and a line break into single spaces, so a real quote is not wrongly dropped |
+| **Fake model** | A pretend AI that gives scripted replies, so tests cost nothing | `FakeModel` in `tests/test_reader.py`: "open the FAQ", then "finish with these 3 notes" |
