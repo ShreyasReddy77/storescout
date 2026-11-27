@@ -27,3 +27,8 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Fingerprint** | A clue text that proves a Store uses a tool | `gorgias.chat` means Gorgias; listed in `fingerprints.yaml` |
 | **YAML** | A plain-text settings file that people can read and edit | `sellers/ai_support.yaml` holds the Checklist |
 | **Mock transport (fake web server)** | A pretend internet for tests, serving saved pages | `httpx.MockTransport` in `tests/test_judge.py` |
+| **Batch run** | Doing the same job for every item in a list, one after another | `batch.py` judges all 101 Stores in `stores.csv` |
+| **`run_id`** | A label stamped on every row of one run, so runs never mix | The start time, e.g. `2026-11-27T10:07:54`; the database holds 4 runs of the same 101 Stores |
+| **Commit** | Telling the database "save this for real now"; anything not committed is thrown away on a crash | `db.commit()` after every Store, so a crash at Store 60 keeps 59 |
+| **Validation** | Checking data has the right shape before using it | pydantic rejected `category: snacks` because only six categories are allowed |
+| **HTTP status code** | A website's three-digit reply to a request | 429 = "too many requests" (Bombas), 403 = "forbidden" (Manscaped and 3 others) |

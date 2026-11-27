@@ -161,3 +161,47 @@ and a typo in it fails loudly at load time instead of silently changing every Ve
 
 **How I'd say it in an interview:** "A Checklist with Deal-breakers instead of a score: every Verdict
 can be explained line by line, with Evidence."
+
+## 14. The Store list is a CSV, checked in full before the run starts (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **CSV, every row checked by pydantic first** | Opens in Excel; a typo (`snacks`) stops the run before anything is saved | One bad row blocks the whole run until fixed | **Yes** |
+| YAML list | Comments allowed | Clumsy for 101 table rows | No |
+| Check each row as the loop reaches it | Good rows still run | A typo at row 79 leaves a half-finished run that looks real | No |
+
+**How I'd say it in an interview:** "Bad input is caught at the door, so a typo can never leave a
+half-finished run that looks like real results."
+
+## 15. Judge one Store at a time and commit after each (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **One at a time, `db.commit()` after every Store** | Simple, polite; a crash at Store 60 keeps 59 | First run is slow (2 s delay per request) | **Yes** |
+| Several at once (threads) | Faster | Harder to explain and debug; speed doesn't matter for a one-off run | No |
+| Commit once at the end | Slightly less code | A crash at Store 60 keeps 0 | No |
+
+**How I'd say it in an interview:** "Each Store is saved the moment it's judged, so a crash loses at
+most one Store, and a re-run reads every page from disk for free."
+
+## 16. Results in three SQLite tables, stamped with a `run_id` (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`store_results`, `signals`, `answers`, each row stamped with `run_id`** | One SQL query per number; runs never mix; slice 7 compares Approaches with a `GROUP BY` | About 30 lines of table code | **Yes** |
+| A CSV of results | Simplest | One Store has many Signals and Answers, so a flat file repeats or crams them; no joins | No |
+| One table with the whole result as JSON text | Less code | Can't count tools or Verdicts without unpacking JSON | No |
+
+**How I'd say it in an interview:** "Every number in the README is a SQL query over stamped runs, so I
+can show the before and after of any fix."
+
+## 17. A failed Store is saved with its reason, and the run carries on (27 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Save the error (database row + `.error` file on disk), keep going, never retry automatically** | 6 failures are counted ("95 of 101"), not hidden; we don't knock again on a site that said "too many requests" | To retry, delete the Store's folder in `data/pages/` by hand | **Yes** |
+| Skip failures silently | Less code | Summary says "95 of 95"; looks better than it was | No |
+| Retry on every run | Might recover a site | Rude to Bombas (429), wastes time on dead sites | No |
+
+**How I'd say it in an interview:** "Failures are part of the result: 6 of 101 Stores couldn't be
+read, and the report says which and why."
