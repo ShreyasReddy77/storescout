@@ -50,6 +50,16 @@ TABLES = [
         value TEXT NOT NULL,
         note TEXT NOT NULL
     )""",
+    # One row per AI reader step (page asked for, what happened, quotes kept or dropped), for the
+    # trace panel. Empty while the batch runs code only; the reader joins the batch in slice 5.
+    """CREATE TABLE IF NOT EXISTS agent_steps (
+        run_id TEXT NOT NULL,
+        url TEXT NOT NULL,
+        step INTEGER NOT NULL,
+        action TEXT NOT NULL,
+        page_url TEXT,
+        outcome TEXT NOT NULL
+    )""",
 ]
 
 
@@ -104,6 +114,10 @@ def save_result(db: sqlite3.Connection, run_id: str, store: StoreEntry, result: 
     db.executemany(
         "INSERT INTO answers VALUES (?, ?, ?, ?, ?)",
         [(run_id, result.url, a.line_id, a.value, a.note) for a in result.answers],
+    )
+    db.executemany(
+        "INSERT INTO agent_steps VALUES (?, ?, ?, ?, ?, ?)",
+        [(run_id, result.url, s.number, s.action, s.url, s.outcome) for s in result.steps],
     )
 
 

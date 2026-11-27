@@ -35,3 +35,10 @@ Running log of what was tried and what did not work.
   what the Evidence showed. Mistake: I judged from the snippet, which shows one match, instead of
   searching the whole saved page. The narrower clue stays: the Evidence now quotes the reviews
   widget, and a Store with referrals only would no longer count (a test guards it).
+- 27 Nov 2026: Slice 3, first real AI reader run (graza.co, Gemini Flash-Lite, 1 model call):
+  Contact, 3 Read Signals kept, 0 Made-up claims dropped. But the reader finished on the home
+  page without opening the FAQ (`/pages/faqs` was in the link list it was shown, 22 links in all),
+  and its only support-load sign was the quote "Store Locator". The quote is really on the page,
+  so the Evidence check keeps it: the check proves a quote exists, not that it means what the
+  model says. One weak quote is enough to answer heavy support load Yes. For "Where it fails";
+  to decide with Shreyas whether to change the prompt (e.g. "open the FAQ or returns page first").

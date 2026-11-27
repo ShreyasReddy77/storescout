@@ -8,31 +8,41 @@ product: >-
 #   check: uses_tool            Yes if the tool named in `target` is found in the page source
 #          no_tool_in_category  Yes if no tool of category `target` is found (No shows the one found)
 #          uses_category        Yes if any tool of category `target` is found
-#          read                 needs reading the page; answered Can't tell until the AI reader (slice 3)
+#          read                 answered by the AI reader from kept Read Signals of kind `target`
+#                               (sells or support_load); nothing found is Can't tell, never No
+#   label: a few words used in the one-line reason
 #   important: all important lines Yes gives Contact
 #   deal_breaker: a No here gives Skip, whatever else is true
 checklist:
   - id: on_shopify
+    label: on Shopify
     question: Does the Store run on Shopify?
     check: uses_tool
     target: Shopify
     important: true
     deal_breaker: true
   - id: no_support_tool
+    label: no helpdesk or chat tool
     question: Is the Store free of a helpdesk or live-chat tool?
     check: no_tool_in_category
     target: support
     important: true
     deal_breaker: true
   - id: sells_physical_goods
+    label: sells physical goods
     question: Does it sell physical products that ship (so shoppers ask about orders and returns)?
     check: read
+    target: sells
     important: true
+    deal_breaker: true  # A No means it is not a shop (decision A1).
   - id: heavy_support_load
+    label: heavy support load
     question: Are there signs of heavy support load (long FAQ, complex returns, many products)?
     check: read
+    target: support_load
     important: true
   - id: has_reviews_app
+    label: reviews app
     question: Does it use a reviews app (a sign of an established Store)?
     check: uses_category
     target: reviews
