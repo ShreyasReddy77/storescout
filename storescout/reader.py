@@ -46,7 +46,9 @@ Kinds of signal:
 - sells: what the site sells. physical is true if it sells physical products that ship to \
 shoppers, false if it sells only software, services or digital goods.
 - support_load: one sign of heavy customer-support load, such as a long FAQ, complex returns or \
-exchanges, many products, custom orders or international shipping. One signal per sign.
+exchanges, many products, custom orders or international shipping. One signal per sign. Quote \
+the policy or text itself: a menu or link label alone (such as "FAQ" or "Store Locator") is not \
+a sign.
 - price_range: the prices seen, e.g. "$12 - $38".
 - catalogue_size: how many products, e.g. "40+ products".
 For kinds other than sells, physical is null.
@@ -54,8 +56,10 @@ For kinds other than sells, physical is null.
 Rules:
 - quote is copied exactly from the page text, at most 200 characters. url is the page it is on.
 - Leave out anything you cannot find. Never guess.
-- You may open up to {max_pages} more pages of this site (FAQ, shipping, returns, a collection), \
-one per reply. Open only links you were shown."""
+- You may open up to {max_pages} more pages of this site, one per reply. Open only links you \
+were shown.
+- Before you finish, open the FAQ, help, shipping or returns page if one is linked: that is \
+where support load shows."""
 
 
 class ReadSignal(BaseModel):

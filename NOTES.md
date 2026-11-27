@@ -42,3 +42,11 @@ Running log of what was tried and what did not work.
   so the Evidence check keeps it: the check proves a quote exists, not that it means what the
   model says. One weak quote is enough to answer heavy support load Yes. For "Where it fails";
   to decide with Shreyas whether to change the prompt (e.g. "open the FAQ or returns page first").
+- 27 Nov 2026: Prompt change after the run above (Shreyas chose "fix now"): the reader is told to
+  open the FAQ, help, shipping or returns page before finishing, and that a menu or link label
+  alone ("FAQ", "Store Locator") is not a support-load sign. Re-run on graza.co (2 model calls):
+  it opened `/pages/faqs`, and its support-load quote is now a real policy ("we are not able to
+  accept returns whereas Graza is a perishable food product"). Still Contact, 0 Made-up. Open
+  doubt: a no-returns policy may mean *less* support work, not more; the model counted it as load.
+  Also: its price_range quote is a 300-character run of product cards spread over many lines; the
+  whitespace-collapsing check passes it, which is right, but it is not a tidy quote.
