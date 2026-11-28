@@ -93,3 +93,11 @@ Running log of what was tried and what did not work.
   Skip; 250 Gemini calls (17 cached), 2.6 calls and 9,334 tokens per judged Store, 7.9 s per
   Store, $0. A 429 is treated as permanent (saved `.error` file); a later retry needs its
   `data/pages/<host>/` folder deleted. Gaps for "Where it fails".
+- 28 Nov 2026: Answer key built. Headless browser: 50 of 50 opened. Groq judge (`gpt-oss-120b`):
+  first run killed at Store 42 by Claude Code for low memory on the PC (not a judge error);
+  re-run carried on from Store 43 as designed. Judge: Contact 6, Maybe 17, Skip 27; 13 Made-up
+  claims caught; 54 Groq calls (3 cached), 162,258 input + 27,091 output tokens, $0.
+  First look (slice 7 measures it properly): StoreScout (Flash-Lite) matches the key on 36 of 50;
+  it says Contact on 17 of the 50 where the key says Contact on 6 (9 of its Contacts are Maybe in
+  the key, 3 are Skip). Every key Skip that StoreScout did not call Skip is in that list too.
+  The browser also sees support tools the plain download misses (Zendesk, Kustomer, Intercom).
