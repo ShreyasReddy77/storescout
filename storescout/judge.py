@@ -4,6 +4,8 @@ need reading; with it off (or when it finds nothing), those lines answer Can't t
 
 Run it:  uv run python -m storescout.judge https://some-store.com          (code only, free)
          uv run python -m storescout.judge https://some-store.com --read   (AI reader, Gemini)
+         uv run python -m storescout.judge https://some-store.com --read --draft
+             (plus a Draft for a Contact Store, saved for the review screen; nothing is sent)
 """
 
 import argparse
@@ -241,9 +243,32 @@ def main() -> None:
     parser.add_argument("url", help="The Store's address, e.g. https://some-store.com")
     parser.add_argument("--seller", type=Path, default=DEFAULT_SELLER_PATH)
     parser.add_argument("--read", action="store_true", help="Use the AI reader (Gemini, cached)")
+    parser.add_argument("--draft", action="store_true", help="Write a Draft if the Verdict is Contact")
     args = parser.parse_args()
+    if args.draft and not args.read:
+        parser.error("--draft needs --read: without the reader no Store can be Contact.")
     ask = ask_gemini if args.read else None
-    print(format_result(judge_store(args.url, load_seller(args.seller), Fetcher(), ask)))
+    seller = load_seller(args.seller)
+    result = judge_store(args.url, seller, Fetcher(), ask)
+    print(format_result(result))
+    if args.draft and ask:
+        print_draft(result, seller, ask)
+
+
+def print_draft(result: StoreResult, seller: Seller, ask: AskModel) -> None:
+    from storescout.draft import save_draft, write_draft  # Here, not at the top: draft.py imports this file.
+
+    outcome = write_draft(result, seller, ask)
+    print()
+    if outcome is None:
+        print("No Draft: only Contact Stores get one.")
+        return
+    save_draft(outcome)
+    if outcome.draft is None:
+        print(f"No Draft: it failed the checks twice ({outcome.failure}) Reason saved.")
+        return
+    print(f"Draft (saved for review; nothing is sent)\nFact used: {outcome.draft.fact}")
+    print(f"Subject: {outcome.draft.subject}\n\n{outcome.draft.body}")
 
 
 if __name__ == "__main__":
