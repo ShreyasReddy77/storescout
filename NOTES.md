@@ -101,3 +101,8 @@ Running log of what was tried and what did not work.
   it says Contact on 17 of the 50 where the key says Contact on 6 (9 of its Contacts are Maybe in
   the key, 3 are Skip). Key Skips: StoreScout called 23 Skip, 3 Contact, 1 Maybe.
   The browser also sees support tools the plain download misses (Zendesk, Kustomer, Intercom).
+- 28 Nov 2026: Spot checks, first pass: 6 of 10 agree. The card's `no_support_tool` line is a
+  double negative ("free of a support tool? No" = has one) and was misread on evo. Screen now
+  shows "has a support tool? Yes (Gladly)" (display only), the clicked mark, a progress bar and a
+  Network-filter word per tool line. Judge weakness: on 2 of 10 cards (Health-Ade, Tarte) it gave
+  no answer on the reading lines, so they became Can't tell.
