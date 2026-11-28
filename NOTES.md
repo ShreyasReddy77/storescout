@@ -99,5 +99,5 @@ Running log of what was tried and what did not work.
   claims caught; 54 Groq calls (3 cached), 162,258 input + 27,091 output tokens, $0.
   First look (slice 7 measures it properly): StoreScout (Flash-Lite) matches the key on 36 of 50;
   it says Contact on 17 of the 50 where the key says Contact on 6 (9 of its Contacts are Maybe in
-  the key, 3 are Skip). Every key Skip that StoreScout did not call Skip is in that list too.
+  the key, 3 are Skip). Key Skips: StoreScout called 23 Skip, 3 Contact, 1 Maybe.
   The browser also sees support tools the plain download misses (Zendesk, Kustomer, Intercom).
