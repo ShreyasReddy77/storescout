@@ -50,3 +50,16 @@ Running log of what was tried and what did not work.
   doubt: a no-returns policy may mean *less* support work, not more; the model counted it as load.
   Also: its price_range quote is a 300-character run of product cards spread over many lines; the
   whitespace-collapsing check passes it, which is right, but it is not a tidy quote.
+- 28 Nov 2026: Slice 4, first real Drafts (Gemini Flash-Lite). Judged 4 Stores with
+  `--read --draft`: graza.co, beardbrand.com and puravidabracelets.com were Contact and each got a
+  Draft that passed every check on the first try; tattly.com was Maybe (support load Can't tell),
+  so no Draft and no Draft call. Today's log: 15 Gemini calls (10 new, 5 cache hits), 37,400 input
+  and 1,554 output tokens, $0. Weak spots seen: the graza Draft calls the Seller's product "our
+  Shopify AI tool" (passes, since Shopify is a found fact); the Pura Vida Draft builds its whole
+  pitch on "free shipping over $50", a thin sign of support load.
+- 28 Nov 2026: Known gaps in the Draft checks (code review), for "Where it fails": (1) "no
+  personal names" is only a prompt rule for the subject and three lines; code adds the greeting and
+  sign-off, but "Sarah, loved your FAQ" would pass. (2) The facts list includes the platform, so a
+  Draft whose only fact is "your Shopify store" passes; it is checked, but not Store-specific.
+  (3) Human edits on the review screen are saved as typed and never re-checked. (4) Tool names that
+  are everyday words (Gladly, Drift, Stamped) are only caught with a capital letter.

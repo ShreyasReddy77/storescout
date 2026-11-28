@@ -5,30 +5,37 @@ sign-off itself so no personal name can get in. Nothing is ever sent: a Draft wa
 
 The checks (decision 1: the AI writes, code checks):
   1. Subject plus exactly three lines, and the whole email under WORD_LIMIT words.
-  2. It names a fact from the numbered facts list (built only from checked Signals), and that
-     fact's key words really appear in the lines.
+  2. It names a fact from the numbered facts list (built only from checked Signals), and at
+     least half of that fact's key words really appear in its subject or lines, as whole words.
   3. It names no tool from fingerprints.yaml that code did not find on this Store.
 A Draft that fails is sent back once with what failed; if it fails again there is no Draft and
 the reason is saved.
 """
 
-import json
 import re
 import sqlite3
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ValidationError
 
 from storescout.judge import Seller, StoreResult, Verdict
 from storescout.llm import DEFAULT_DB_PATH, Messages
-from storescout.reader import AskModel
+from storescout.reader import AskModel, find_json
 from storescout.signals import load_fingerprints
 
 WORD_LIMIT = 90  # The whole email, greeting and sign-off included, must be under this.
 MAX_TRIES = 2  # The first try plus one retry.
+
+# Tool names that are also everyday words ("I'd gladly help"): matched only with a capital letter.
+# Every other tool name counts in any case, so "gorgias" is caught too.
+COMMON_WORD_TOOLS = {"Gladly", "Drift", "Stamped"}
+
+DraftStatus = Literal["pending", "approved", "rejected", "failed"]  # failed: no Draft, reason saved.
 
 # Short words that say nothing about the Store, so they never count as a fact's key words.
 FILLER = {"with", "from", "that", "this", "only", "their", "your", "sells", "uses", "have", "more"}
@@ -104,7 +111,7 @@ def write_draft(result: StoreResult, seller: Seller, ask: AskModel) -> DraftOutc
         {"role": "user", "content": "Write the email."},
     ]
     failure = ""
-    for _ in range(MAX_TRIES):
+    for attempt in range(1, MAX_TRIES + 1):
         reply = ask(messages)
         messages.append({"role": "assistant", "content": reply})
         parsed = parse_reply(reply)
@@ -117,7 +124,8 @@ def write_draft(result: StoreResult, seller: Seller, ask: AskModel) -> DraftOutc
                 fact = next(f.text for f in facts if f.number == parsed.fact)
                 draft = Draft(subject=parsed.subject, body=body, fact=fact)
                 return DraftOutcome(url=result.url, verdict_reason=result.reason, draft=draft)
-        messages.append({"role": "user", "content": f"That email failed a check: {failure} Try again."})
+        if attempt < MAX_TRIES:
+            messages.append({"role": "user", "content": f"That email failed a check: {failure} Try again."})
     return DraftOutcome(url=result.url, verdict_reason=result.reason, draft=None, failure=failure)
 
 
@@ -147,14 +155,17 @@ def count_words(text: str) -> int:
 
 
 def parse_reply(reply: str) -> DraftReply | None:
-    """Like the reader: ignore anything outside the outermost braces (models add ``` fences)."""
-    start, end = reply.find("{"), reply.rfind("}")
-    if start == -1 or end < start:
-        return None
+    data = find_json(reply)
     try:
-        return DraftReply.model_validate(json.loads(reply[start : end + 1]))
-    except (json.JSONDecodeError, ValidationError):
+        return DraftReply.model_validate(data) if data is not None else None
+    except ValidationError:
         return None
+
+
+def mentions(word: str, text: str, any_case: bool = True) -> bool:
+    """Whole word only, so the key word "oil" is not found inside "toilet"."""
+    flags = re.IGNORECASE if any_case else 0
+    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, flags) is not None
 
 
 def check(reply: DraftReply, body: str, facts: list[Fact], result: StoreResult) -> str:
@@ -167,33 +178,39 @@ def check(reply: DraftReply, body: str, facts: list[Fact], result: StoreResult) 
     fact = next((f for f in facts if f.number == reply.fact), None)
     if fact is None:
         return f"Fact {reply.fact} is not on the facts list. Use one of the numbered facts."
-    text = (reply.subject + " " + " ".join(reply.lines)).casefold()
-    found = [w for w in fact.key_words if w.casefold() in text]
+    text = reply.subject + " " + " ".join(reply.lines)
+    found = [w for w in fact.key_words if mentions(w, text)]
     if len(found) * 2 < len(fact.key_words):
         return f"It says it uses fact {fact.number} ({fact.text}) but does not mention it."
-    # Case-sensitive whole words, so "Gorgias" counts but "gladly" is not the tool Gladly.
     found_tools = {s.tool for s in result.signals}
     for tool in sorted({f.tool for f in load_fingerprints()} - found_tools):
-        if re.search(rf"(?<!\w){re.escape(tool)}(?!\w)", reply.subject + " " + " ".join(reply.lines)):
+        if mentions(tool, text, any_case=tool not in COMMON_WORD_TOOLS):
             return f"It names {tool}, which was not found on this Store. Mention only the facts list."
     return ""
 
 
-def open_drafts_db(db_path: Path = DEFAULT_DB_PATH) -> closing[sqlite3.Connection]:
+@contextmanager
+def open_drafts_db(db_path: Path = DEFAULT_DB_PATH) -> Iterator[sqlite3.Connection]:
+    """Like batch.open_db: open, commit and always close (Windows locks a file left open)."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(db_path)
-    db.row_factory = sqlite3.Row
-    db.execute(TABLE)
-    return closing(db)
+    with closing(sqlite3.connect(db_path)) as db:
+        db.row_factory = sqlite3.Row  # Columns by name: row["subject"].
+        with db:
+            db.execute(TABLE)
+            yield db
 
 
 def save_draft(outcome: DraftOutcome, db_path: Path = DEFAULT_DB_PATH) -> None:
-    draft = outcome.draft
-    with open_drafts_db(db_path) as db, db:
+    """A re-run replaces a Store's Draft that is still waiting; reviewed ones are kept."""
+    status: DraftStatus = "pending" if outcome.draft else "failed"
+    subject = body = fact = None
+    if outcome.draft:
+        subject, body, fact = outcome.draft.subject, outcome.draft.body, outcome.draft.fact
+    with open_drafts_db(db_path) as db:
+        db.execute("DELETE FROM drafts WHERE url = ? AND status IN ('pending', 'failed')", (outcome.url,))
         db.execute(
             """INSERT INTO drafts (url, created_at, verdict_reason, status, subject, body, fact, failure)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (outcome.url, datetime.now().isoformat(timespec="seconds"), outcome.verdict_reason,
-             "pending" if draft else "failed", draft and draft.subject, draft and draft.body,
-             draft and draft.fact, outcome.failure or None),
+             status, subject, body, fact, outcome.failure or None),
         )

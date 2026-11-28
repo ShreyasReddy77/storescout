@@ -155,18 +155,28 @@ def same_site_links(page: Page) -> list[str]:
     return links[:MAX_LINKS]
 
 
-def parse_reply(reply: str) -> OpenPage | Finish | None:
-    """The JSON object in the reply, or None if there is none. Models often wrap JSON in ``` fences,
-    so everything outside the outermost braces is ignored."""
+def find_json(reply: str) -> dict[str, object] | None:
+    """The JSON object in a model's reply, or None if there is none. Models often wrap JSON in ```
+    fences, so everything outside the outermost braces is ignored. draft.py uses it too."""
     start, end = reply.find("{"), reply.rfind("}")
     if start == -1 or end < start:
         return None
     try:
         data = json.loads(reply[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def parse_reply(reply: str) -> OpenPage | Finish | None:
+    data = find_json(reply)
+    if data is None:
+        return None
+    try:
         if data.get("action") == "finish":
             return Finish.model_validate(data)
         return OpenPage.model_validate(data)
-    except (json.JSONDecodeError, ValidationError, AttributeError):
+    except ValidationError:
         return None
 
 

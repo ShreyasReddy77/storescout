@@ -9,22 +9,27 @@ from datetime import datetime
 
 import streamlit as st
 
-from storescout.draft import open_drafts_db
+from storescout.draft import DraftStatus, open_drafts_db
 
 
-def review(rowid: int, status: str, subject: str | None = None, body: str | None = None) -> None:
-    with open_drafts_db() as db, db:
+def review(rowid: int, status: DraftStatus, subject: str | None = None, body: str | None = None) -> None:
+    """Saves the human's version only if it differs from the AI's; the original is never changed."""
+    with open_drafts_db() as db:
         original = db.execute("SELECT subject, body FROM drafts WHERE rowid = ?", (rowid,)).fetchone()
-        edited = (subject, body) if (subject, body) != (original["subject"], original["body"]) else (None, None)
+        if original is None:
+            return  # Replaced by a re-run since the page loaded.
+        if (subject, body) == (original["subject"], original["body"]):
+            subject = body = None
         db.execute(
             """UPDATE drafts SET status = ?, edited_subject = ?, edited_body = ?, reviewed_at = ?
                WHERE rowid = ?""",
-            (status, *edited, datetime.now().isoformat(timespec="seconds"), rowid),
+            (status, subject, body, datetime.now().isoformat(timespec="seconds"), rowid),
         )
 
 
 st.title("StoreScout: review Drafts")
-st.caption("Approve, edit or reject. Nothing is sent from here.")
+st.caption("Approve, edit or reject. Edits are kept only on Approve and are not re-checked. "
+           "Nothing is sent from here.")
 
 with open_drafts_db() as db:
     rows = db.execute("SELECT rowid, * FROM drafts ORDER BY created_at DESC").fetchall()
