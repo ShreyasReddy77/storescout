@@ -68,3 +68,6 @@ Running log of what was tried and what did not work.
   not the project folder, so `from storescout.draft import ...` found nothing. `python -m` and
   pytest worked because they start from the project folder. Fix: a `[build-system]` (hatchling) in
   `pyproject.toml`, so `uv sync` installs storescout into `.venv` and it imports from anywhere.
+- 28 Nov 2026: Re-running `--draft` on a Store whose Draft was rejected brings back the same Draft
+  word for word (cache hit, $0) as a new pending row; the rejected row is kept. Nothing tells the
+  model "this was rejected", so a reject does not lead to a better Draft. Gap for "Where it fails".
