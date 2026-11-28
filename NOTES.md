@@ -82,3 +82,14 @@ Running log of what was tried and what did not work.
   open-the-database helper now exists three times (batch, draft, answer_key) and parse-the-JSON-
   reply three times (reader, draft, answer_key); small enough to leave, worth one shared helper if
   a fourth appears.
+- 28 Nov 2026: Full run `2026-11-28T11:11:02` (Gemini Flash-Lite, 101 Stores, about 15 minutes,
+  under the 500/day limit). First pass: 91 judged; 10 not judged. Of those, 4 were Gemini `503`
+  (server overloaded): `llm.py` retries only on rate limits, so they were saved as failures and a
+  re-run skipped them; the log also called them "fetch failed". Fixed the label in `batch.py`
+  ("model failed"); did not add 503 retries (not in the spec). Deleted the 4 rows and re-ran with
+  `--run-id`: all 4 judged. Final: 95 of 101 judged, Contact 40, Maybe 17, Skip 38; 6 not judged
+  (Bombas 429; Rebecca Minkoff, Manscaped, Billie, United By Blue 403; The Outrage DNS gone);
+  0 blocked by robots.txt; 230 Read Signals kept, 16 Made-up claims dropped; 5 of 5 non-shops
+  Skip; 250 Gemini calls (17 cached), 2.6 calls and 9,334 tokens per judged Store, 7.9 s per
+  Store, $0. A 429 is treated as permanent (saved `.error` file); a later retry needs its
+  `data/pages/<host>/` folder deleted. Gaps for "Where it fails".

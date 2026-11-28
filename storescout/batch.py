@@ -161,7 +161,14 @@ def run_batch(
                 save_draft(outcome, db_path)
             save_result(db, run_id, store, result, seconds=time.perf_counter() - start)
             db.commit()  # Store by Store, so a crash or Ctrl+C keeps what is already judged.
-            status = result.verdict or ("blocked by robots.txt" if result.blocked_by_robots else "fetch failed")
+            if result.verdict:
+                status = result.verdict
+            elif result.blocked_by_robots:
+                status = "blocked by robots.txt"
+            elif (result.error or "").startswith("Model failed"):
+                status = "model failed"
+            else:
+                status = "fetch failed"
             print(f"[{number}/{len(stores)}] {store.name}: {status}", flush=True)
     return True
 
