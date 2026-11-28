@@ -46,3 +46,11 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Streamlit** | A Python library that turns a script into a web page with buttons and text boxes | `review.py`: Approve, Edit, Reject; `uv run streamlit run storescout/review.py` |
 | **Package (installable)** | A folder of code Python can import from anywhere once installed | `uv sync` installs storescout into `.venv`, so Streamlit can import it |
 | **Search path** | The list of folders Python looks in for `import` | Streamlit starts in `storescout/`, so without the package `import storescout` failed |
+| **Headless browser** | A real Chrome that code drives, with no window on screen | `run_tools()` opens each Answer-key Store and records every script it loads: 122 for Lunchskins |
+| **Network tab** | The part of Chrome's tools (F12) that lists everything a page downloads | Filter `gorgias` on tarte.com shows Gorgias even though no chat bubble appears |
+| **Answer key / judge** | The correct-answers sheet, built by a separate, bigger model so StoreScout can't mark its own exam | Groq `gpt-oss-120b`: Contact 6, Maybe 17, Skip 27 on 50 Stores |
+| **Spot check** | A human checking a few of the judge's answers by hand | 10 cards; the judge agreed with me on 8 |
+| **Fixed seed** | A starting number for "random" so the same random pick comes out every time | `pick_stores()` picks the same 50 on every run, so nobody can say they were hand-picked |
+| **run_id / resume** | A label for one run; re-running with it carries on where it stopped | `--run-id 2026-11-28T11:11:02` re-judged only the 4 Stores with no result |
+| **503 (server busy)** | The model provider's "overloaded, try later" reply | 4 Stores (Soko Glam, Cecred, Chamberlain Coffee, OtterBox) on the first pass; fine on the re-run |
+| **Double negative** | A question where "No" means "yes, it has one" | "Free of a support tool? No" = it has one; the spot-check screen now asks "has a support tool?" |

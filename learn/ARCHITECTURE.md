@@ -21,6 +21,12 @@ flowchart LR
     D --> GW
     GW[AI gateway llm.py] --> P[Gemini / Groq]
     GW --> DB[(SQLite: llm_cache + llm_calls)]
+    SL --> HB[Headless Chrome answer_key.py tools]
+    HB --> AK[(SQLite: answer_key + scripts + answers)]
+    SL --> JG[Judge for the key answer_key.py judge]
+    JG --> GW
+    JG --> AK
+    AK --> SC[Spot checks spot_check.py, Streamlit]
     classDef planned stroke-dasharray: 5 5
 ```
 
@@ -36,7 +42,9 @@ flowchart LR
 | Judge (`storescout/judge.py`, `sellers/ai_support.yaml`) | **Built (slice 1, extended slice 3)** | Answers each Checklist line (Yes / No / Can't tell), applies the Verdict rule, builds a one-line reason by code. With `--read`, kept Read Signals answer the two reading lines; nothing found is Can't tell. "Sells physical goods" is a Deal-breaker (No = "Not a shop") |
 | AI reader (`storescout/reader.py`) | **Built (slice 3)** | Hand-written loop: the model sees the home page and its same-site links, replies `open` or `finish` in JSON, may open 3 more pages (at most 4 calls). Every quote is checked against the page text (spaces squashed, case ignored); failures are dropped and counted as Made-up claims. Every step is recorded. graza.co: 2 calls, 3 kept, 0 Made-up, Contact |
 | Store list (`stores.csv`, `SOURCES.md`) | **Built (slice 2)** | 101 Stores: name, public URL, category, source page. 5 are non-shops on purpose, to check they get Skip. No personal data |
-| Batch run (`storescout/batch.py`) | **Built (slice 2)** | Checks every row first, then judges one Store at a time, commits after each to `store_results`, `signals`, `answers` (stamped with `run_id`), saves failures with their reason, prints the summary. Latest: 95 of 101 judged, 57 Maybe, 38 Skip, 6 failed. Still code only; `agent_steps` table added in slice 3, filled once the reader joins the batch (slice 5) |
+| Batch run (`storescout/batch.py`) | **Built (slice 2)** | Checks every row first, then judges one Store at a time, commits after each to `store_results`, `signals`, `answers` (stamped with `run_id`), saves failures with their reason, prints the summary. Since slice 5: `--read --draft` (reader + Drafts) and `--run-id` (a run stopped by the daily limit carries on; Stores already saved are skipped). Full run `2026-11-28T11:11:02`: 95 of 101 judged, Contact 40, Maybe 17, Skip 38, 6 not judged, 250 Gemini calls, $0 |
 | Drafts (`storescout/draft.py`) | **Built (slice 4)** | Only for Contact Stores (`judge --read --draft`). Code builds a numbered facts list from checked things; the model writes a subject and 3 lines and names the fact used; code checks shape, under 90 words, at least half the fact's key words (whole words), and no tool code did not find. One retry with the reason, then `failed`. Code adds greeting and sign-off. Saved in `drafts`. 4 real Stores: 3 Drafts, all passed first try |
 | Review screen (`storescout/review.py`) | **Built (slice 4)** | Streamlit page: Approve, Edit then Approve, Reject. The AI's original stays; edits go in `edited_*`, not re-checked. No send button |
+| Answer key (`storescout/answer_key.py`) | **Built (slice 5)** | `tools`: picks 50 Stores (5 Non-shops + shops by category, fixed seed), opens each in headless Chromium, saves every script address; code runs `fingerprints.yaml` over them. `judge`: Groq reads home + up to 2 FAQ/returns/shipping pages and answers the 2 reading lines with quotes, checked like the reader's; same `decide()` rules. Result: Contact 6, Maybe 17, Skip 27, 13 Made-up claims |
+| Spot checks (`storescout/spot_check.py`) | **Built (slice 5)** | 10 judged Stores picked once at random; Agree / Disagree saved; code computes agreement: 8 of 10 |
 | Everything else | Planned | See the slice list in `PROJECT-1-sales-agent.md` |

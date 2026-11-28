@@ -332,3 +332,67 @@ in the batch, because the free tier is 500 calls a day."
 
 **How I'd say it in an interview:** "Streamlit runs a script from its own folder, so it couldn't
 import my code; making the project an installable package is the standard fix."
+
+## 30. A daily limit stops the whole run; the next run carries on (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Stop on the daily limit, save nothing for the cut-off Store; re-run with the same `--run-id` skips Stores already saved** | No Store wrongly marked failed; cached calls cost $0 | A run can span 1-2 days | **Yes** |
+| Carry on and save each as failed (decision 17) | No new code | Dozens of fake failures in a row | No |
+
+**How I'd say it in an interview:** "Each Store is saved the moment it's judged, so a run that hits
+the free daily limit just stops and carries on tomorrow, paying nothing twice."
+
+## 31. The Answer key: 50 Stores picked by code, judged by a separate, bigger model (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **All 5 Non-shops + shops one category at a time, random order with a fixed seed** | Fair, repeatable, not hand-picked to flatter | May include dull Stores | **Yes** |
+| I pick 50 "interesting" Stores | Richer examples | Looks cherry-picked | No |
+| **Judge: Groq `gpt-oss-120b`, never sees StoreScout's answers** | A different, stronger marker can disagree | Not perfect itself (8 of 10 spot checks) | **Yes** |
+| StoreScout's own results as the key | Free | A student marking its own exam: always 100% | No |
+
+**How I'd say it in an interview:** "I didn't let the system mark its own exam: a bigger model built
+the answer sheet on its own, and I checked 10 of its answers by hand."
+
+## 32. Answer-key tools come from a real headless browser (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Playwright + Chromium: record every script the page loads, run `fingerprints.yaml` over them** | Sees tools added after the page opens (Zendesk, Kustomer, Intercom the plain download missed) | ~1 Store a minute; only script addresses, so inline tools are missed (Judge.me on Lunchskins) | **Yes** |
+| The same plain download as StoreScout | Fast | Same blind spots on both sides, so the comparison hides them | No |
+
+**How I'd say it in an interview:** "The answer key uses a real browser, so it catches chat widgets
+that only load after the page runs; that showed my fast plain download misses some."
+
+## 33. The judge reads pages picked by code, and its quotes are checked too (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Home + up to 2 FAQ/returns/shipping pages picked from link names; 12,000 characters shared equally; every quote checked, a Made-up one counts as Can't tell** | Independent of the reader; fits Groq's 8,000 tokens a minute; invented quotes never decide | May miss a page the reader found; long FAQs cut | **Yes** |
+| The pages our reader opened | Same input | The judge inherits the reader's mistakes | No |
+
+**How I'd say it in an interview:** "Even the judge has to quote the page, and code checks it; 13 of
+its claims weren't on the page and were thrown out."
+
+## 34. Spot checks: 10 random cards, agreement by code; the screen avoids the double negative (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Streamlit cards, Agree / Disagree saved to SQLite, the 10 picked once and kept** | Rate computed by code; the 10 never change mid-marking | One more small page | **Yes** |
+| A markdown file filled in by hand | Nothing to build | Rate counted by hand | No |
+| **Show `no_support_tool` as "has a support tool?" (display only)** | I misread "No" as "no tool" on evo; this fixes it | Screen wording differs from the Checklist | **Yes** |
+
+**How I'd say it in an interview:** "The judge agreed with me on 8 of 10 spot checks. My first pass
+said 6, because a double-negative label fooled me, so I fixed the screen, not the numbers."
+
+## 35. A busy model server (503) is not retried; the run is repaired by hand (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Keep retries for rate limits only; delete the 4 failed rows and re-run with `--run-id`; log says "model failed"** | No change the spec doesn't ask for; 11 free calls fixed it | A human must notice; a known gap | **Yes** |
+| Retry 503 in `llm.py` too | Automatic | Not in the spec; changes the tested gateway | No |
+
+**How I'd say it in an interview:** "Four Stores failed because Google's server was busy, not
+because of the Stores. I recorded it as a gap, re-ran just those four, and fixed a log line that
+blamed the wrong thing."
