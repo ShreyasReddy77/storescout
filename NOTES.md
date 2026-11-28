@@ -71,3 +71,14 @@ Running log of what was tried and what did not work.
 - 28 Nov 2026: Re-running `--draft` on a Store whose Draft was rejected brings back the same Draft
   word for word (cache hit, $0) as a new pending row; the rejected row is kept. Nothing tells the
   model "this was rejected", so a reject does not lead to a better Draft. Gap for "Where it fails".
+- 28 Nov 2026: Slice 5 build. Caveats for slice 7 and "Where it fails" (from code review):
+  (1) The Verdict Answer key uses StoreScout's own `decide()` rules, so a mistake in those rules
+  would be wrong in the key and in StoreScout alike; the comparison cannot catch it. (2) The tool
+  lines on the Answer key (Shopify, support tool, reviews app) come from the headless browser plus
+  `fingerprints.yaml`, so a tool missing from that file is missed by both sides. (3) The spot-check
+  cards show tool lines answered by code next to the judge's reading lines, so "judge agreement"
+  partly measures the fingerprint file too; label it that way. (4) A judge quote that is not on its
+  page is a Made-up claim and counts as Can't tell, as for the reader. (5) Left as is: the
+  open-the-database helper now exists three times (batch, draft, answer_key) and parse-the-JSON-
+  reply three times (reader, draft, answer_key); small enough to leave, worth one shared helper if
+  a fourth appears.

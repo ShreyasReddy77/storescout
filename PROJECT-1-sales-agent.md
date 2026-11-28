@@ -94,9 +94,10 @@ labels only).
 Estimates (for example "a rep qualifying 200 stores a month would save about N hours") are clearly
 labelled with their assumptions and never presented as results.
 
-> **Open decision Q17:** how the Answer key for Verdicts is made without manual work. Proposed: a
-> larger model acts as judge, and Shreyas spot-checks 10 of its judgements (about 30 minutes) so the
-> judge itself is tested. Waiting for his answer.
+> **Decision Q17 (closed 28 Nov 2026, slice 5 plan):** a larger model (Groq `gpt-oss-120b`) acts
+> as judge on the reading lines; the tool lines come from the headless browser's script list, by
+> code; the Verdict follows StoreScout's own rules. Shreyas spot-checks 10 of its judgements (about
+> 30 minutes) so the judge itself is tested.
 
 ## The Store list
 

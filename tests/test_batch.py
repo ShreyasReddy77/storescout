@@ -10,6 +10,7 @@ import httpx
 from storescout.batch import StoreEntry, run_batch
 from storescout.fetch import Fetcher
 from storescout.judge import load_seller
+from storescout.llm import Messages, RateLimited
 
 PAGES = Path(__file__).parent / "pages"
 SELLER = load_seller(Path(__file__).parent.parent / "sellers" / "ai_support.yaml")
@@ -93,3 +94,39 @@ def test_a_store_that_cannot_be_fetched_is_recorded_and_the_run_carries_on(tmp_p
 
     assert second == []  # The failure was remembered, not retried.
     assert rows(db, "SELECT DISTINCT error FROM store_results WHERE name = 'Gone Co'") == [(error,)]
+
+
+def test_a_daily_limit_stops_the_run_and_the_next_run_skips_stores_already_done(tmp_path: Path) -> None:
+    web = {
+        "candles.example": {"/robots.txt": ALLOW_ALL, "/": PLAIN_STORE},
+        "soap.example": {"/robots.txt": ALLOW_ALL, "/": PLAIN_STORE},
+    }
+    stores = [entry("Candle Co", "candles.example"), entry("Soap Co", "soap.example")]
+    db = tmp_path / "storescout.db"
+    asked: list[str] = []
+
+    def reader_out_of_quota_after_one_store(messages: Messages) -> str:
+        asked.append(messages[1]["content"][:30])
+        if len(asked) > 1:
+            raise RateLimited("429 RESOURCE_EXHAUSTED: requests per day")
+        return '{"action": "finish", "signals": []}'
+
+    finished = run_batch(stores, SELLER, make_fetcher(tmp_path, web, []), db, "run-1",
+                         ask=reader_out_of_quota_after_one_store)
+
+    assert finished is False
+    # Only the first Store is saved; the one cut off by the limit is not marked failed.
+    assert rows(db, "SELECT name FROM store_results WHERE run_id = 'run-1'") == [("Candle Co",)]
+
+    tomorrow: list[str] = []
+
+    def reader_with_quota(messages: Messages) -> str:
+        tomorrow.append(messages[1]["content"])
+        return '{"action": "finish", "signals": []}'
+
+    finished = run_batch(stores, SELLER, make_fetcher(tmp_path, web, []), db, "run-1", ask=reader_with_quota)
+
+    assert finished is True
+    assert len(tomorrow) == 1 and "soap.example" in tomorrow[0]  # Candle Co was not read again.
+    assert rows(db, "SELECT name FROM store_results WHERE run_id = 'run-1' ORDER BY name") == [
+        ("Candle Co",), ("Soap Co",)]

@@ -115,7 +115,7 @@ def read_store(home: Page, fetcher: Fetcher, ask: AskModel) -> ReadResult:
             kept: list[ReadSignal] = []
             dropped: list[ReadSignal] = []
             for signal in action.signals:
-                (kept if quote_is_on_page(signal, pages) else dropped).append(signal)
+                (kept if quote_is_on_page(signal.url, signal.quote, pages) else dropped).append(signal)
             steps.append(AgentStep(number=number, action="finish", outcome=finish_outcome(kept, dropped)))
             return ReadResult(kept=kept, dropped=dropped, steps=steps)
         if number > MAX_EXTRA_PAGES:
@@ -201,11 +201,12 @@ def normalise(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
-def quote_is_on_page(signal: ReadSignal, pages: dict[str, Page]) -> bool:
+def quote_is_on_page(page_url: str, quote: str, pages: dict[str, Page]) -> bool:
     """The Evidence check: the quote must appear in the text of the page it names, which must be a
-    page the model was shown. A trailing slash on the URL does not matter."""
-    page = next((p for url, p in pages.items() if url.rstrip("/") == signal.url.rstrip("/")), None)
-    quote = normalise(signal.quote)
+    page the model was shown. A trailing slash on the URL does not matter. The Answer-key judge
+    uses it too."""
+    page = next((p for url, p in pages.items() if url.rstrip("/") == page_url.rstrip("/")), None)
+    quote = normalise(quote)
     return page is not None and quote != "" and quote in normalise(page.text)
 
 
