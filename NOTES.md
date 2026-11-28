@@ -106,3 +106,8 @@ Running log of what was tried and what did not work.
   shows "has a support tool? Yes (Gladly)" (display only), the clicked mark, a progress bar and a
   Network-filter word per tool line. Judge weakness: on 2 of 10 cards (Health-Ade, Tarte) it gave
   no answer on the reading lines, so they became Can't tell.
+- 28 Nov 2026: Spot checks final: **judge agreement 8 of 10 (80%)**. After the screen fix he
+  re-checked Tarte (found Gorgias in Chrome's Network tab) and evo (has Gladly, so Skip is right)
+  and changed both to agree. The 2 disagrees (Health-Ade, Kylie Cosmetics) are real judge misses
+  on the reading lines (no answer, or Can't tell despite an FAQ page). Report as "the judge agreed
+  with a human on 8 of 10 spot checks", next to the Verdict numbers. 10 is a small sample; say so.
