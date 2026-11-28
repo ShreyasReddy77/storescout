@@ -13,7 +13,9 @@ flowchart LR
     R --> AS[(SQLite: agent_steps)]
     T --> V[Checklist and Verdict judge.py + Seller YAML]
     EC --> V
-    V --> D[Draft email - slice 4]:::planned
+    V --> D[Draft writer + checks draft.py]
+    D --> DR[(SQLite: drafts)]
+    DR --> RS[Review screen review.py, Streamlit]
     V --> RDB[(SQLite: store_results + signals + answers)]
     R --> GW
     D --> GW
@@ -35,4 +37,6 @@ flowchart LR
 | AI reader (`storescout/reader.py`) | **Built (slice 3)** | Hand-written loop: the model sees the home page and its same-site links, replies `open` or `finish` in JSON, may open 3 more pages (at most 4 calls). Every quote is checked against the page text (spaces squashed, case ignored); failures are dropped and counted as Made-up claims. Every step is recorded. graza.co: 2 calls, 3 kept, 0 Made-up, Contact |
 | Store list (`stores.csv`, `SOURCES.md`) | **Built (slice 2)** | 101 Stores: name, public URL, category, source page. 5 are non-shops on purpose, to check they get Skip. No personal data |
 | Batch run (`storescout/batch.py`) | **Built (slice 2)** | Checks every row first, then judges one Store at a time, commits after each to `store_results`, `signals`, `answers` (stamped with `run_id`), saves failures with their reason, prints the summary. Latest: 95 of 101 judged, 57 Maybe, 38 Skip, 6 failed. Still code only; `agent_steps` table added in slice 3, filled once the reader joins the batch (slice 5) |
+| Drafts (`storescout/draft.py`) | **Built (slice 4)** | Only for Contact Stores (`judge --read --draft`). Code builds a numbered facts list from checked things; the model writes a subject and 3 lines and names the fact used; code checks shape, under 90 words, at least half the fact's key words (whole words), and no tool code did not find. One retry with the reason, then `failed`. Code adds greeting and sign-off. Saved in `drafts`. 4 real Stores: 3 Drafts, all passed first try |
+| Review screen (`storescout/review.py`) | **Built (slice 4)** | Streamlit page: Approve, Edit then Approve, Reject. The AI's original stays; edits go in `edited_*`, not re-checked. No send button |
 | Everything else | Planned | See the slice list in `PROJECT-1-sales-agent.md` |

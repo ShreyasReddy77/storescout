@@ -269,3 +269,66 @@ something the Evidence doesn't."
 **How I'd say it in an interview:** "My first real run gave Contact on the quote 'Store Locator', a
 menu link. The check passed because the text was real, so I changed the prompt, and the next run
 quoted the returns policy."
+
+## 24. Code adds the greeting and sign-off to every Draft (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Code adds "Hi {Store} team," and "The {Seller} team"; the AI writes the subject and 3 lines** | No personal name can get into them; fewer words for the AI | Reads a bit plain | **Yes** |
+| AI writes the whole email | Warmer | Might invent "Hi Sarah" | No |
+
+**How I'd say it in an interview:** "The greeting and sign-off are filled in by code, so the AI
+never gets a chance to invent a person's name there."
+
+## 25. A Draft must name a fact from a numbered list built by code (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Code builds a numbered facts list (found tools, kept Read Signals); the AI names the number it used; code checks at least half that fact's key words are in the email, as whole words, and that no tool code did not find is named** | Every fact in an email is checked; "fact 4" is testable | Half is a rough bar; a vague fact (platform) still passes | **Yes** |
+| Let the AI write about anything on the Store's pages | Richer emails | Invented facts ("your Gorgias setup") reach a human; nothing to check | No |
+| Require every key word | Stricter | Rejected the real graza.co Draft for leaving out "managed" (break test) | No |
+
+**How I'd say it in an interview:** "A false fact in a cold email is the fastest way to lose a
+lead, because the reader knows the truth. So the model must say which checked fact it used, and
+code confirms it's really in the email before a human sees it."
+
+## 26. A failed Draft gets one retry with the reason, then no Draft (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Retry once, telling the model what failed; then status `failed` with the reason saved** | Usually fixes "too long"; at most 2 calls per Contact Store | One extra call sometimes | **Yes** |
+| Reject at once | Simplest | Many Contact Stores end with no Draft | No |
+
+**How I'd say it in an interview:** "The model gets one second chance with the exact reason it
+failed; after that the Store is marked 'no Draft' with the reason, so nothing half-checked
+reaches a human and calls stay capped at two."
+
+## 27. Review results live next to the Draft; both versions kept (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`drafts` table in the same SQLite file; the AI's subject/body never change, human edits go in `edited_subject`/`edited_body`** | One file; I can count how often humans fixed a Draft | Edits are not re-checked (known gap) | **Yes** |
+| Overwrite the Draft with the edit | Simpler | Loses what the AI wrote, so no before and after | No |
+
+**How I'd say it in an interview:** "I keep the AI's version and the human's side by side, so I
+can measure how often people had to fix a Draft."
+
+## 28. Drafts only for Stores judged with `--read --draft` for now (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **3-5 real Stores by hand** | Batch stays code only until slice 5 (quota) | No full list of Drafts yet | **Yes** |
+| Add the reader and Drafts to the batch now | All at once | That is slice 5's job; about 500 calls | No |
+
+**How I'd say it in an interview:** "I proved the Draft step on four real Stores before putting it
+in the batch, because the free tier is 500 calls a day."
+
+## 29. StoreScout is installed as a package (28 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **A `[build-system]` in `pyproject.toml`, so `uv sync` installs storescout into `.venv`** | Imports work from any script, including Streamlit | One new build tool (hatchling, free) | **Yes** |
+| Add the project folder to the search path inside `review.py` | No new tool | A hack every new script must copy | No |
+
+**How I'd say it in an interview:** "Streamlit runs a script from its own folder, so it couldn't
+import my code; making the project an installable package is the standard fix."

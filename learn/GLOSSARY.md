@@ -39,3 +39,10 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Prompt** | The instructions and text sent to the model | `INSTRUCTIONS` in `reader.py`; adding "open the FAQ first" made graza.co's reader open `/pages/faqs` |
 | **Normalise (whitespace)** | Tidying text the same way on both sides before comparing | `normalise()` turns "oil   in" and a line break into single spaces, so a real quote is not wrongly dropped |
 | **Fake model** | A pretend AI that gives scripted replies, so tests cost nothing | `FakeModel` in `tests/test_reader.py`: "open the FAQ", then "finish with these 3 notes" |
+| **Facts list** | A numbered list of checked facts handed to the model, which must say which one it used | graza.co's fact 4: "support_load: non-returnable perishable food products..." |
+| **Key words** | The words of a fact that must show up in the email (4+ letters, filler removed); at least half must appear | Fact 4 has 7; the real Draft has 6 (not "managed"), so it passes; 3 would fail |
+| **Whole-word match** | Finding a word only when it stands alone, not inside another word | "oil" is not found inside "toilet" (`mentions()` in `draft.py`) |
+| **Retry with feedback** | Asking the model again and telling it exactly what was wrong | "It is 120 words...; it must be under 90 words. Try again." At most 2 calls |
+| **Streamlit** | A Python library that turns a script into a web page with buttons and text boxes | `review.py`: Approve, Edit, Reject; `uv run streamlit run storescout/review.py` |
+| **Package (installable)** | A folder of code Python can import from anywhere once installed | `uv sync` installs storescout into `.venv`, so Streamlit can import it |
+| **Search path** | The list of folders Python looks in for `import` | Streamlit starts in `storescout/`, so without the package `import storescout` failed |
