@@ -22,3 +22,8 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+# Installs storescout into .venv (editable), so `streamlit run storescout/review.py` can import it.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

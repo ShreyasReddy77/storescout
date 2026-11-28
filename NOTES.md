@@ -63,3 +63,8 @@ Running log of what was tried and what did not work.
   Draft whose only fact is "your Shopify store" passes; it is checked, but not Store-specific.
   (3) Human edits on the review screen are saved as typed and never re-checked. (4) Tool names that
   are everyday words (Gladly, Drift, Stamped) are only caught with a capital letter.
+- 28 Nov 2026: `uv run streamlit run storescout/review.py` failed with "No module named
+  'storescout'". Streamlit puts the script's own folder (`storescout/`) on Python's search path,
+  not the project folder, so `from storescout.draft import ...` found nothing. `python -m` and
+  pytest worked because they start from the project folder. Fix: a `[build-system]` (hatchling) in
+  `pyproject.toml`, so `uv sync` installs storescout into `.venv` and it imports from anywhere.
