@@ -93,3 +93,15 @@ def test_a_store_that_is_not_contact_gets_no_draft_and_the_model_is_never_called
     assert result.verdict == Verdict.MAYBE
     assert write_draft(result, SELLER, writer) is None
     assert writer.requests == []
+
+
+def test_a_draft_that_uses_some_but_not_all_of_a_facts_key_words_passes(tmp_path: Path) -> None:
+    result = judge_olive_shop(tmp_path)
+    # Fact 3's key words are returns, unopened, bottles; this line has two of the three.
+    reworded = ["Your FAQ sets clear rules for returns of olive oil bottles.", *SHORT_LINES[1:]]
+    writer = FakeModel([draft_reply(reworded, fact=3)] * 2)
+
+    outcome = write_draft(result, SELLER, writer)
+
+    assert outcome is not None and outcome.draft is not None
+    assert len(writer.requests) == 1  # Passed on the first try: half the key words is enough.
