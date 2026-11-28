@@ -111,3 +111,8 @@ Running log of what was tried and what did not work.
   and changed both to agree. The 2 disagrees (Health-Ade, Kylie Cosmetics) are real judge misses
   on the reading lines (no answer, or Can't tell despite an FAQ page). Report as "the judge agreed
   with a human on 8 of 10 spot checks", next to the Verdict numbers. 10 is a small sample; say so.
+- 28 Nov 2026: Answer-key gap found in the walkthrough: `tools_from_scripts` only looks at script
+  addresses the browser recorded, not at the page's HTML. Lunchskins: StoreScout found Judge.me in
+  the page source, the key says "no reviews app". Tools that sit inline in the page (no script
+  address with their name) are missed by the key. Only `has_reviews_app` is affected so far, which
+  is not an important line, so Verdicts are unchanged; count such lines in slice 7.
