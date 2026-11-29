@@ -1,0 +1,4 @@
+# The demo app only: it replays demo/run-*.json, so no Playwright, httpx or model SDKs.
+# Install with:  pip install -r demo/requirements.txt
+streamlit==1.67.0
+pydantic>=2.14,<3
