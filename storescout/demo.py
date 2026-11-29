@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))  # On the free host storescout is not installed, s
 
 import streamlit as st  # noqa: E402
 
-from storescout.demo_data import DemoLine, DemoRun, DemoStore  # noqa: E402
+from storescout.demo_data import APPROACH_NAMES, Comparison, DemoLine, DemoRun, DemoStore  # noqa: E402
 
 GROUPS = ["Contact", "Maybe", "Skip", "Not judged"]
 ICONS = {"Yes": "✅", "No": "❌", "Can't tell": "❔"}
@@ -130,10 +130,48 @@ def show_store(store: DemoStore) -> None:
         show_trace(store)
 
 
+def show_comparison() -> None:
+    """The comparison table from demo/comparison.json (written by compare.py)."""
+    st.header("How well it works")
+    path = ROOT / "demo" / "comparison.json"
+    if not path.exists():
+        st.info("No comparison yet. Score one: uv run python -m storescout.compare score")
+        return
+    result = Comparison.model_validate_json(path.read_text(encoding="utf-8"))
+    first = result.rows[0] if result.rows else None
+    st.markdown(f"Three Approaches on two free models, marked against an Answer key of "
+                f"{first.stores if first else 0} Stores. Scored {result.scored_at}.")
+    st.dataframe(
+        [{
+            "Approach": APPROACH_NAMES[row.approach],
+            "Model": row.model,
+            "Correct Verdicts": f"{row.correct} of {row.stores}"
+                                + (f" ({row.done} run so far)" if row.done < row.stores else ""),
+            "Not judged": row.stores - row.judged,
+            "Made-up claims (kept)": f"{row.made_up} of {row.claims} ({row.made_up_kept})",
+            "Wrong tool lines": f"{row.wrong_tool_lines} of {row.tool_lines}",
+            "Non-shops Skip": f"{row.non_shops_skip} of {row.non_shops}",
+            "Tokens / Store": round(row.tokens_per_store),
+            "Cost / Store": f"${row.cost_per_store:.4f}",
+            "Time / Store": f"{row.seconds_per_store:.1f} s" if row.seconds_per_store is not None else "-",
+        } for row in result.rows],
+        hide_index=True,
+    )
+    st.markdown(f"The judge agreed with a human on **{result.judge_agreed} of {result.spot_checks}** "
+                "spot checks. 50 Stores is a small, real sample.")
+    for note in result.notes:
+        st.caption(note)
+    st.markdown("The Answer key itself is published: `demo/answer-key.csv`.")
+
+
 st.set_page_config(page_title="StoreScout demo", layout="wide")
 st.title("StoreScout")
 st.caption("Which online Stores to contact, which to skip and why, with Evidence from each Store's "
            "own pages. A replay of one saved run: no live AI calls, and nothing is ever sent.")
+
+if st.sidebar.radio("Page", ["Stores", "How well it works"]) == "How well it works":
+    show_comparison()
+    st.stop()
 
 runs = load_runs()
 if not runs:

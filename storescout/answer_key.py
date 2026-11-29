@@ -15,10 +15,12 @@
 Run it:  uv run python -m storescout.answer_key tools     (Playwright + Chromium, free)
          uv run python -m storescout.answer_key judge     (Groq, cached; stops on the daily limit)
          uv run python -m storescout.answer_key summary
+         uv run python -m storescout.answer_key export    (demo/answer-key.csv, the published key)
 Spot checks: uv run streamlit run storescout/spot_check.py
 """
 
 import argparse
+import csv
 import random
 import re
 import sqlite3
@@ -53,6 +55,7 @@ from storescout.reader import AskModel, find_json, quote_is_on_page
 from storescout.signals import Evidence, TechSignal, load_fingerprints
 
 KEY_SIZE = 50
+KEY_CSV_PATH = Path(__file__).resolve().parent.parent / "demo" / "answer-key.csv"
 SPOT_CHECKS = 10
 SEED = 5  # Fixed, so the same Stores are picked every time; not chosen by hand.
 JUDGE_MODEL = "openai/gpt-oss-120b"
@@ -435,9 +438,28 @@ def summary(db_path: Path) -> str:
     return "\n".join(lines)
 
 
+def export_key(db_path: Path, seller: Seller, path: Path = KEY_CSV_PATH) -> int:
+    """The published Answer key: Store name, public URL, category, one column per Checklist line
+    and the Verdict. Labels only: no page text, no judge quotes or notes. A judge answer whose
+    quote was not on its page is written as Can't tell, as it counted for the Verdict."""
+    with open_key_db(db_path) as db:
+        stores = db.execute("SELECT url, name, category, verdict FROM answer_key"
+                            " WHERE verdict IS NOT NULL ORDER BY name").fetchall()
+        values = {(r["url"], r["line_id"]): "Can't tell" if r["quote_found"] == 0 else r["value"]
+                  for r in db.execute("SELECT url, line_id, value, quote_found FROM answer_key_answers")}
+    lines = [line.id for line in seller.checklist]
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["name", "url", "category", *lines, "verdict"])
+        for store in stores:
+            writer.writerow([store["name"], store["url"], store["category"],
+                             *(values[(store["url"], line)] for line in lines), store["verdict"]])
+    return len(stores)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the 50-Store Answer key.")
-    parser.add_argument("step", choices=["tools", "judge", "summary"])
+    parser.add_argument("step", choices=["tools", "judge", "summary", "export"])
     parser.add_argument("--stores", type=Path, default=Path("stores.csv"))
     parser.add_argument("--seller", type=Path, default=DEFAULT_SELLER_PATH)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)
@@ -447,6 +469,9 @@ def main() -> None:
     elif args.step == "judge":
         if not run_judge(args.db, load_seller(args.seller), Fetcher(), ask_groq):
             print("\nStopped early. Run the same command later to carry on.")
+    elif args.step == "export":
+        count = export_key(args.db, load_seller(args.seller))
+        print(f"Wrote {count} Stores to {KEY_CSV_PATH}")
     print()
     print(summary(args.db))
 

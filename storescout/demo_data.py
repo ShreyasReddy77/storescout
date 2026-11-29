@@ -72,3 +72,43 @@ class DemoRun(BaseModel):
     seller: str
     product: str
     stores: list[DemoStore]
+
+
+class ComparisonRow(BaseModel):
+    """One row of the comparison table: one Approach on one model, scored against the Answer key.
+    compare.py works it out; the demo app and the README show it."""
+
+    approach: Literal["ai-only", "no-check", "full"]
+    model: str
+    stores: int  # Stores in the Answer key.
+    done: int  # Stores this Approach has a saved result for (fewer while a run is unfinished).
+    judged: int  # Stores it gave a Verdict (not blocked, not failed, not missing).
+    correct: int  # Verdicts equal to the Answer key's; a Store not judged is never correct.
+    claims: int  # Claims with a quote, or that needed one.
+    made_up: int  # Claims whose quote is not on the page they name.
+    made_up_kept: int  # Made-up claims the Approach still used (full drops them all).
+    wrong_tool_lines: int  # Tool lines (Shopify, support tool, reviews app) unlike the key's.
+    tool_lines: int  # Tool lines compared: judged Stores x tool lines.
+    non_shops_skip: int
+    non_shops: int
+    calls_per_store: float  # Model calls, per Store saved.
+    tokens_per_store: float  # Input + output tokens, per Store saved.
+    cost_per_store: float  # US dollars, per Store saved.
+    seconds_per_store: float | None  # Time to judge one Store, over Stores whose time was measured.
+
+
+class Comparison(BaseModel):
+    """The comparison file, demo/comparison.json."""
+
+    scored_at: str
+    rows: list[ComparisonRow]
+    judge_agreed: int  # Spot checks where Shreyas agreed with the Answer-key judge.
+    spot_checks: int
+    notes: list[str]  # How each column was measured, shown under the table.
+
+
+APPROACH_NAMES = {
+    "ai-only": "AI does everything",
+    "no-check": "StoreScout without the Evidence check",
+    "full": "StoreScout (full)",
+}
