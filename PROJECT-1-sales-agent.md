@@ -1,7 +1,7 @@
 # Project 1: StoreScout
 
-An AI prospecting agent for startups that sell tools to online stores. Timebox: 2 weeks. Slices 0-6
-done and the demo app online by about 6 December 2026. Read `CLAUDE.md` first; its rules override
+An AI prospecting agent for startups that sell tools to online stores. No deadline: built at a steady
+pace, solid over fast; the demo is deployed last, at the ship gate. Read `CLAUDE.md` first; its rules override
 anything here, including its learning system (the `learn/` folder and the per-slice loop). Business
 terms (Seller, Store, Signal, Evidence, Checklist, Verdict) are defined in `GLOSSARY.md`.
 
@@ -109,8 +109,8 @@ clicking through sites; each source is recorded in `SOURCES.md`. Company names a
 ## Slices
 
 Each slice is one GitHub ticket (sub-issues of #1, with "blocked by" links). Every slice ends with
-something that runs. Roughly one slice a day. If late, cut slice 8 first, then shrink slice 7 to one
-model. Slice 7 is the headline and is never cut entirely. Never cut the learning steps.
+something that runs. No deadline; a slice takes as long as it needs to be solid. Slice 7 is the
+headline and is never cut. Never cut the learning steps.
 
 | Slice | Ticket | Blocked by | What works at the end |
 |---|---|---|---|
@@ -120,10 +120,10 @@ model. Slice 7 is the headline and is never cut entirely. Never cut the learning
 | 3 - AI reader with Evidence check | #5 | 1 | Hand-written agent loop adds Read Signals; every quote checked, Made-up claims dropped and counted; every step logged |
 | 4 - Drafts and review screen | #6 | 3 | Drafts for Contact Stores (under 90 words, at least one checked Signal); Streamlit approve / edit / reject |
 | 5 - Full run and Answer key | #7 | 2, 3 | All 100 with the AI reader; headless-browser tool list and judge Verdicts for 50; Shreyas spot-checks 10 |
-| 6 - Demo app online | #8 | 4, 5 | Replay app with Store cards, Checklist, Evidence, Draft and trace panel, deployed free. **6 Dec target** |
+| 6 - Demo app (local) | #8 | 4, 5 | Replay app with Store cards, Checklist, Evidence, Draft and trace panel, reading one exported, privacy-checked file; runs locally. Deployed free at the ship gate |
 | 7 - Comparison and Where it fails | #9 | 5, 6 | Three Approaches on two models scored against the Answer key; table in the app; failure write-up; Answer key published |
 | 8 - Make it look good | #10 | 6 | Theme, cards, colours. Cut first if late |
-| 9 - Ship gate | #11 | 7 | As defined in `CLAUDE.md`. README numbers are real totals only |
+| 9 - Ship gate | #11 | 7 | As defined in `CLAUDE.md`, plus: make the repo public after the review, deploy the demo on Streamlit Community Cloud. README numbers are real totals only |
 
 ## Out of scope
 

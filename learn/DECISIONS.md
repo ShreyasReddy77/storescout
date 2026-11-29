@@ -396,3 +396,19 @@ said 6, because a double-negative label fooled me, so I fixed the screen, not th
 **How I'd say it in an interview:** "Four Stores failed because Google's server was busy, not
 because of the Stores. I recorded it as a gap, re-ran just those four, and fixed a log line that
 blamed the wrong thing."
+
+## 36. No deadline; the demo is deployed last, from the reviewed public repo (29 Nov 2026)
+
+Streamlit Community Cloud's free plan deploys only from a public repo, and this repo holds notes
+(background, budget, quiz answers) not yet reviewed for going public.
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Build the app locally now; at the ship gate review, make the repo public, deploy once** | One repo, one deploy; nothing goes public unreviewed | No link until the end | **Yes** |
+| Make the repo public now, clean up later | Link today | Old commits stay readable after a file is deleted | No |
+| Second public repo, or a Hugging Face Space with only `demo/` | Link early, main repo private | An extra place to keep in sync | No |
+
+The 6 December target is dropped too (his call): solid beats fast.
+
+**How I'd say it in an interview:** "I deployed last, after a privacy review, so nothing went
+public before I'd checked it; the app only ever reads one exported file with no emails or phones."

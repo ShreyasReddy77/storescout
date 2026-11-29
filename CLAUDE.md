@@ -166,11 +166,13 @@ the posts himself.
 His daily routine comes first: his job search.
 Project work fills the rest of the day.
 
-StoreScout timebox: slices 0-6 done and the demo app online by about 6 December 2026; ship gate
-shortly after. If late, cut slice 8 first, then shrink slice 7 to one model; slice 7 is never cut
-entirely, and the learning steps are never cut. If he says the daily routine or interviews are
-falling behind, stop feature work and go to the ship gate with what exists. Next project (AI answers
-on top of search) targets about 27 December 2026.
+StoreScout has no deadline (his call, 29 Nov 2026): finish at a steady pace and make it solid
+enough that a founder wants to hire him after one look. Solid means real numbers, an honest "Where
+it fails" and code he can explain, not extra features (the spec still sets the scope). The demo is
+deployed last, at the ship gate, after the privacy review and making the repo public. The learning
+steps are never cut. If he says the daily routine or interviews are falling behind, stop feature
+work and go to the ship gate with what exists. Next project (AI answers on top of search) starts
+after the ship gate.
 
 ## Agent skills
 
