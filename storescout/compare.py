@@ -19,15 +19,15 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import get_args
 
 import httpx
 import openai
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, ValidationError
 
-from storescout.answer_key import JUDGE_MODEL, help_pages, open_key_db, show_pages
-from storescout.demo_data import APPROACH_NAMES, Comparison, ComparisonRow
+from storescout.answer_key import JUDGE_MODEL, help_pages, key_value, open_key_db, show_pages
+from storescout.demo_data import APPROACH_NAMES, Approach, Comparison, ComparisonRow
 from storescout.fetch import EarlierFetchError, Fetcher, Page
 from storescout.judge import (
     DEFAULT_SELLER_PATH,
@@ -46,8 +46,7 @@ from storescout.llm import DEFAULT_DB_PATH, MODEL_PROVIDER, EmptyReply, Messages
 from storescout.reader import MODEL as READER_MODEL
 from storescout.reader import AskModel, ReadResult, find_json, normalise, quote_is_on_page
 
-Approach = Literal["ai-only", "no-check", "full"]
-APPROACHES: list[Approach] = ["ai-only", "no-check", "full"]  # Table order.
+APPROACHES: list[Approach] = list(get_args(Approach))  # Table order.
 COMPARISON_PATH = Path(__file__).resolve().parent.parent / "demo" / "comparison.json"
 
 
@@ -172,7 +171,7 @@ def ai_only_judge(url: str, seller: Seller, fetcher: Fetcher, ask: AskModel) -> 
         answers[line.id] = answer.value if answer else "Can't tell"
         if answer and (answer.quote.strip() or needs_quote(line, answer.value)):
             found = (quote_is_on_page(answer.url, answer.quote, shown)
-                     or (answer.quote.strip() != "" and normalise(answer.quote) in map(normalise, scripts)))
+                     or (answer.quote.strip() != "" and any(normalise(answer.quote) in normalise(s) for s in scripts)))
             claims.append(Claim(about=line.id, page_url=answer.url, quote=answer.quote, found=found, used=True))
     return AiOnlyResult(url=home, verdict=reply.verdict, reason=reply.reason, answers=answers, claims=claims)
 
@@ -219,11 +218,12 @@ def without_check(full: StoreResult, seller: Seller) -> NoCheckResult:
 
 def score(results: list[ApproachStore], key: list[KeyStore], tool_lines: list[str]) -> list[ComparisonRow]:
     """One row per (Approach, model). Every key Store counts: one with no saved result, or no
-    Verdict, is not judged and so not correct. Averages are per Store saved."""
+    Verdict, is not correct. Averages are per key Store saved."""
     pairs = sorted({(r.approach, r.model) for r in results}, key=lambda p: (APPROACHES.index(p[0]), p[1]))
+    in_key = {k.url for k in key}
     rows = []
     for approach, model in pairs:
-        saved = {r.url: r for r in results if (r.approach, r.model) == (approach, model)}
+        saved = {r.url: r for r in results if (r.approach, r.model) == (approach, model) and r.url in in_key}
         judged = [(k, saved[k.url]) for k in key if k.url in saved and saved[k.url].verdict is not None]
         claims = [c for r in saved.values() for c in r.claims]
         timed = [r.seconds for r in saved.values() if r.seconds is not None]
@@ -352,12 +352,10 @@ def save(db: sqlite3.Connection, approach: Approach, model: str, url: str, verdi
 
 
 def key_stores(db: sqlite3.Connection) -> list[KeyStore]:
-    """The Answer key as the scorer reads it. A judge answer whose quote was not on its page counts
-    as Can't tell, exactly as it did for the key's Verdict."""
+    """The Answer key as the scorer reads it (judge answers as key_value counts them)."""
     answers: dict[str, dict[str, AnswerValue]] = {}
     for row in db.execute("SELECT url, line_id, value, quote_found FROM answer_key_answers"):
-        value: AnswerValue = "Can't tell" if row["quote_found"] == 0 else row["value"]
-        answers.setdefault(row["url"], {})[row["line_id"]] = value
+        answers.setdefault(row["url"], {})[row["line_id"]] = key_value(row)
     rows = db.execute("SELECT url, category, verdict FROM answer_key WHERE verdict IS NOT NULL ORDER BY url")
     return [KeyStore(url=r["url"], category=r["category"], verdict=r["verdict"], answers=answers[r["url"]])
             for r in rows]
@@ -434,21 +432,29 @@ def run_full(db: sqlite3.Connection, url: str, seller: Seller, fetcher: Fetcher,
 
 # --- Scoring the saved results -------------------------------------------------------------------
 
-NOTES = [
-    "Answer key: 50 Stores (45 shops, 5 non-shops). Tool lines come from a headless browser's list "
-    "of every script the home page loaded; the reading lines from the large model (gpt-oss-120b) as "
-    "judge, every quote checked; the Verdict from StoreScout's own rules.",
-    "The large model is also the judge, so it may favour its own way of reading.",
-    "A Store not judged (blocked, page or model failed, bad reply) counts as a wrong Verdict.",
-    "Made-up claims: quotes not found on the page they name, out of all quoted claims. Kept: how "
-    "many the Approach still used.",
-    "Wrong tool lines: Shopify, support tool and reviews app answers unlike the key's, on judged "
-    "Stores (3 lines each).",
-    "Tokens, cost and time are per Store. Cost is $0: both models are on free tiers. Time is the "
-    "wall-clock time to judge a Store on its first run, minus waits for Groq's per-minute limit. "
-    "StoreScout (full) on Flash-Lite was timed in the 28 Nov full run, which also wrote Drafts for "
-    "Contact Stores. Without the check uses the same calls as full.",
-]
+def notes(key: list[KeyStore], tool_lines: list[str]) -> list[str]:
+    """How each column was measured, shown under the table. Counts come from the key itself."""
+    non_shops = sum(k.category == "non-shop" for k in key)
+    return [
+        f"Answer key: {len(key)} Stores ({len(key) - non_shops} shops, {non_shops} non-shops), a small, "
+        "real sample. Tool lines come from a headless browser's list of every script the home page "
+        f"loaded; the reading lines from the large model ({JUDGE_MODEL}) as judge, every quote "
+        "checked; the Verdict from StoreScout's own rules, so a mistake in those rules is invisible here.",
+        "The large model is also the judge, so it may favour its own way of reading.",
+        "Not judged: blocked, page or model failed, or a bad reply. It counts as a wrong Verdict.",
+        "Made-up claims: quotes not found on the page they name, out of all quoted claims; kept: how "
+        "many the Approach still used. StoreScout quotes only what it reads (its tools are found by "
+        "code); AI does everything also quotes script addresses for tools, so its claims include "
+        "tool lines.",
+        f"Wrong tool lines: answers unlike the key's on {', '.join(tool_lines)}, on judged Stores. "
+        "StoreScout's code searches the whole downloaded page; AI does everything sees the page text "
+        "and the script addresses, not the inline scripts.",
+        "Tokens, cost and time are per Store. Cost is $0: both models are on free tiers. Time is the "
+        "wall-clock time to judge a Store on its first run, minus waits for Groq's per-minute limit. "
+        f"StoreScout (full) on {READER_MODEL} was timed in its first full run ({KEY_RUN_ID}), which "
+        "also wrote Drafts for Contact Stores, so its time is a little high. Without the check uses "
+        "the same calls as full.",
+    ]
 
 
 def load_results(db: sqlite3.Connection) -> list[ApproachStore]:
@@ -480,7 +486,7 @@ def comparison(db_path: Path, seller: Seller) -> Comparison:
     tool_lines = [line.id for line in seller.checklist if line.check != "read"]
     return Comparison(scored_at=datetime.now().isoformat(timespec="seconds"),
                       rows=score(results, key, tool_lines),
-                      judge_agreed=sum(marks), spot_checks=len(marks), notes=NOTES)
+                      judge_agreed=sum(marks), spot_checks=len(marks), notes=notes(key, tool_lines))
 
 
 def markdown_table(result: Comparison) -> str:
@@ -494,7 +500,7 @@ def markdown_table(result: Comparison) -> str:
         unfinished = f" ({row.done} of {row.stores} run so far)" if row.done < row.stores else ""
         lines.append(
             f"| {APPROACH_NAMES[row.approach]} | {row.model} | {row.correct} of {row.stores}{unfinished}"
-            f" | {row.stores - row.judged} | {row.made_up} of {row.claims} ({row.made_up_kept})"
+            f" | {row.done - row.judged} | {row.made_up} of {row.claims} ({row.made_up_kept})"
             f" | {row.wrong_tool_lines} of {row.tool_lines} | {row.non_shops_skip} of {row.non_shops}"
             f" | {row.tokens_per_store:,.0f} | ${row.cost_per_store:.4f} | {seconds} |")
     lines.append(f"\nThe judge agreed with a human on {result.judge_agreed} of {result.spot_checks} spot checks.")

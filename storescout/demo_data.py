@@ -74,15 +74,18 @@ class DemoRun(BaseModel):
     stores: list[DemoStore]
 
 
+Approach = Literal["ai-only", "no-check", "full"]  # In table order; names in APPROACH_NAMES.
+
+
 class ComparisonRow(BaseModel):
     """One row of the comparison table: one Approach on one model, scored against the Answer key.
     compare.py works it out; the demo app and the README show it."""
 
-    approach: Literal["ai-only", "no-check", "full"]
+    approach: Approach
     model: str
     stores: int  # Stores in the Answer key.
     done: int  # Stores this Approach has a saved result for (fewer while a run is unfinished).
-    judged: int  # Stores it gave a Verdict (not blocked, not failed, not missing).
+    judged: int  # Stores it gave a Verdict; done - judged were blocked or failed.
     correct: int  # Verdicts equal to the Answer key's; a Store not judged is never correct.
     claims: int  # Claims with a quote, or that needed one.
     made_up: int  # Claims whose quote is not on the page they name.
@@ -107,7 +110,7 @@ class Comparison(BaseModel):
     notes: list[str]  # How each column was measured, shown under the table.
 
 
-APPROACH_NAMES = {
+APPROACH_NAMES: dict[Approach, str] = {
     "ai-only": "AI does everything",
     "no-check": "StoreScout without the Evidence check",
     "full": "StoreScout (full)",

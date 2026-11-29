@@ -116,3 +116,26 @@ Running log of what was tried and what did not work.
   the page source, the key says "no reviews app". Tools that sit inline in the page (no script
   address with their name) are missed by the key. Only `has_reviews_app` is affected so far, which
   is not an important line, so Verdicts are unchanged; count such lines in slice 7.
+- 29 Nov 2026: Slice 7 build, first comparison run. Flash-Lite done for all 3 Approaches; Groq
+  running in daily batches. StoreScout (full) on Flash-Lite replayed the 28 Nov run from the cache
+  (102 calls, all cached, 0 Verdicts differed). First try at Groq: every call failed with
+  `APIConnectionError` (a network drop on our side, a test call a minute later worked) and the run
+  saved 50 + 50 "not judged" rows. Fixed: a lost connection now stops the run like a rate limit,
+  nothing is saved for that Store; deleted the 150 rows and re-ran.
+- 29 Nov 2026: Flash-Lite results (50 key Stores): AI does everything 25 correct, without the
+  check 34, full 36. The check changed 2 Verdicts (Bruvi, Poly & Bark: Contact without it, Maybe
+  with it, Maybe in the key). Biggest gap for full: 9 Stores StoreScout calls Contact where the
+  key says Maybe; on 6 of them the judge gave no answer on support load at all, and on 3 its
+  support-load quote failed the check. So part of the "error" is the key's, not StoreScout's. Tool
+  lines: full 12 of 150 differ from the key: 5 support tools that load after the page (the plain
+  download cannot see them; 3 of those become Skip-to-Contact errors) and 6 reviews apps written
+  into the page that the key's script list misses (the Lunchskins gap, now counted). AI does
+  everything: 43 of 150 tool lines wrong, mostly Can't tell on the reviews app and missed support
+  tools; 24 of its 185 claims Made-up, 15 of them a Yes with no quote at all. StoreScout's 7 Made-up
+  claims are mostly price quotes that join product-card text with "..." or change characters.
+- 29 Nov 2026: Code review fixes. A tool quote that is part of a script address now passes the
+  check for AI does everything (it was whole addresses only); its 59 saved rows were deleted and
+  replayed from the cache ($0). The replay lost their measured times (a cached call is never
+  timed), so the 59 times were put back from the call log (`llm_calls.latency_ms`, matched on the
+  exact input and output tokens, each match unique). For this Approach the time is one model call;
+  its pages were already on disk.

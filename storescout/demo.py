@@ -147,7 +147,7 @@ def show_comparison() -> None:
             "Model": row.model,
             "Correct Verdicts": f"{row.correct} of {row.stores}"
                                 + (f" ({row.done} run so far)" if row.done < row.stores else ""),
-            "Not judged": row.stores - row.judged,
+            "Not judged": row.done - row.judged,
             "Made-up claims (kept)": f"{row.made_up} of {row.claims} ({row.made_up_kept})",
             "Wrong tool lines": f"{row.wrong_tool_lines} of {row.tool_lines}",
             "Non-shops Skip": f"{row.non_shops_skip} of {row.non_shops}",
@@ -158,7 +158,7 @@ def show_comparison() -> None:
         hide_index=True,
     )
     st.markdown(f"The judge agreed with a human on **{result.judge_agreed} of {result.spot_checks}** "
-                "spot checks. 50 Stores is a small, real sample.")
+                "spot checks, a small sample too.")
     for note in result.notes:
         st.caption(note)
     st.markdown("The Answer key itself is published: `demo/answer-key.csv`.")

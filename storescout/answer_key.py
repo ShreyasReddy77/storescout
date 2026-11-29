@@ -438,15 +438,18 @@ def summary(db_path: Path) -> str:
     return "\n".join(lines)
 
 
+def key_value(row: sqlite3.Row) -> AnswerValue:
+    """A judge answer whose quote was not on its page counts as Can't tell, as for the Verdict."""
+    return "Can't tell" if row["quote_found"] == 0 else row["value"]
+
+
 def export_key(db_path: Path, seller: Seller, path: Path = KEY_CSV_PATH) -> int:
     """The published Answer key: Store name, public URL, category, one column per Checklist line
-    and the Verdict. Labels only: no page text, no judge quotes or notes. A judge answer whose
-    quote was not on its page is written as Can't tell, as it counted for the Verdict."""
+    and the Verdict. Answers only: no page text, no judge quotes or notes (see key_value)."""
     with open_key_db(db_path) as db:
         stores = db.execute("SELECT url, name, category, verdict FROM answer_key"
                             " WHERE verdict IS NOT NULL ORDER BY name").fetchall()
-        values = {(r["url"], r["line_id"]): "Can't tell" if r["quote_found"] == 0 else r["value"]
-                  for r in db.execute("SELECT url, line_id, value, quote_found FROM answer_key_answers")}
+        values = {(r["url"], r["line_id"]): key_value(r) for r in db.execute("SELECT url, line_id, value, quote_found FROM answer_key_answers")}
     lines = [line.id for line in seller.checklist]
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
