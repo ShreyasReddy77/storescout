@@ -449,3 +449,17 @@ The database saves each Answer but not its Evidence or the one-line reason.
 
 **How I'd say it in an interview:** "The export re-decides every Verdict and refuses to publish if
 it doesn't match what was saved, so the demo can't show reasons from rules the run never used."
+
+## 40. Publish the comparison with the judge's blank support-load lines as they are (29 Nov 2026)
+
+On 6 of the 9 Stores where the Answer key says Maybe but StoreScout says Contact, the judge gave
+no answer on support load, so the key itself is unsure there.
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Publish as is and explain the gap in "Where it fails"** | No re-tuning the key after seeing results; honest; costs nothing | Those Stores count against StoreScout even though the key may be the one that is wrong | **Yes** (Shreyas) |
+| Re-ask the judge on those 6 Stores | Key might get sharper | Changing the answer key after seeing scores looks like grading your own homework; spends Groq quota | No |
+
+**How I'd say it in an interview:** "I froze the answer key before scoring. Where the judge
+couldn't decide, I left it and wrote it up as a limit, instead of re-asking until the numbers
+looked better."
