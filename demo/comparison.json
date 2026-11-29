@@ -1,5 +1,5 @@
 {
- "scored_at": "2026-11-29T10:45:14",
+ "scored_at": "2026-11-29T11:05:31",
  "rows": [
   {
    "approach": "ai-only",
@@ -24,20 +24,20 @@
    "approach": "ai-only",
    "model": "openai/gpt-oss-120b",
    "stores": 50,
-   "done": 10,
-   "judged": 10,
-   "correct": 7,
-   "claims": 34,
-   "made_up": 8,
-   "made_up_kept": 8,
-   "wrong_tool_lines": 5,
-   "tool_lines": 30,
-   "non_shops_skip": 1,
+   "done": 38,
+   "judged": 38,
+   "correct": 23,
+   "claims": 127,
+   "made_up": 24,
+   "made_up_kept": 24,
+   "wrong_tool_lines": 30,
+   "tool_lines": 114,
+   "non_shops_skip": 3,
    "non_shops": 5,
    "calls_per_store": 1.0,
-   "tokens_per_store": 5539.7,
+   "tokens_per_store": 5430.605263157895,
    "cost_per_store": 0.0,
-   "seconds_per_store": 3.1443420400100295
+   "seconds_per_store": 4.143333208334515
   },
   {
    "approach": "no-check",
