@@ -412,3 +412,40 @@ The 6 December target is dropped too (his call): solid beats fast.
 
 **How I'd say it in an interview:** "I deployed last, after a privacy review, so nothing went
 public before I'd checked it; the app only ever reads one exported file with no emails or phones."
+
+## 37. The demo app reads one exported file, never the database (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Export only what the screen shows to `demo/run-2026-11-28.json` (pydantic shape in `demo_data.py`)** | Small (420 KB), readable, checked for private data; no AI, no keys; host needs only Streamlit and pydantic | One more script; re-export after a new run | **Yes** |
+| Commit a copy of `storescout.db` | No export code | Carries the AI cache, call logs, page text and Draft edits; breaks "the database stays local" | No |
+
+**How I'd say it in an interview:** "The public app reads one file I exported on purpose, so I know
+exactly what is public: no cache, no logs, no saved pages."
+
+## 38. Store contact details are blacked out; anything else stops the export (29 Nov 2026)
+
+The first export was refused: 5 Stores' quotes held their own support emails and one phone
+number ("To start a return, email customerservice@..."). The plan said only "stop".
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Black out emails and phones in Store-page text (quotes, notes, reader steps), then check the whole file and stop if anything is left** | The export can be written; Drafts, reasons and names are never quietly changed, only checked | A blacked-out quote is no longer word for word (the screen says so) | **Yes** (approved 29 Nov) |
+| Stop and fix by hand each time | Nothing changed automatically | Every export of a real run would fail | No |
+| Drop quotes that hold contact details | Quotes stay exact | Loses real Evidence (returns policies) | No |
+
+**How I'd say it in an interview:** "My own privacy check refused my first export: stores print
+their support emails in their returns policy. I black those out in quoted page text, but if an
+email shows up anywhere else, such as in a Draft, the export stops instead of hiding it."
+
+## 39. The export rebuilds Evidence and re-decides each Verdict (29 Nov 2026)
+
+The database saves each Answer but not its Evidence or the one-line reason.
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Rebuild them from saved Signals with judge.py's rules; run `decide()` again and stop if it differs from the saved Verdict** | No re-run, no model calls; a changed Seller file is caught (14 of 17 Maybes would flip if "heavy support load" stopped being important) | `line_evidence()` repeats judge.py's picking rule; a change there must be made twice | **Yes** |
+| Change the batch to save Evidence and reasons, then re-run | One source of truth | Spends the day's free quota again for no new result | No |
+
+**How I'd say it in an interview:** "The export re-decides every Verdict and refuses to publish if
+it doesn't match what was saved, so the demo can't show reasons from rules the run never used."

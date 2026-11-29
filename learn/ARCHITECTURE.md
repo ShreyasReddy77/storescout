@@ -27,6 +27,10 @@ flowchart LR
     JG --> GW
     JG --> AK
     AK --> SC[Spot checks spot_check.py, Streamlit]
+    RDB --> EX[Export + privacy check export.py]
+    DR --> EX
+    EX --> DF[demo/run-2026-11-28.json, committed]
+    DF --> DA[Demo app demo.py, Streamlit, no AI]
     classDef planned stroke-dasharray: 5 5
 ```
 
@@ -47,4 +51,6 @@ flowchart LR
 | Review screen (`storescout/review.py`) | **Built (slice 4)** | Streamlit page: Approve, Edit then Approve, Reject. The AI's original stays; edits go in `edited_*`, not re-checked. No send button |
 | Answer key (`storescout/answer_key.py`) | **Built (slice 5)** | `tools`: picks 50 Stores (5 Non-shops + shops by category, fixed seed), opens each in headless Chromium, saves every script address; code runs `fingerprints.yaml` over them. `judge`: Groq reads home + up to 2 FAQ/returns/shipping pages and answers the 2 reading lines with quotes, checked like the reader's; same `decide()` rules. Result: Contact 6, Maybe 17, Skip 27, 13 Made-up claims |
 | Spot checks (`storescout/spot_check.py`) | **Built (slice 5)** | 10 judged Stores picked once at random; Agree / Disagree saved; code computes agreement: 8 of 10 |
+| Export (`storescout/export.py`, `demo_data.py`) | **Built (slice 6)** | Copies one run out of the database into `demo/run-2026-11-28.json`: rebuilds Evidence and reasons from saved Signals, re-decides each Verdict (stops on a mismatch), picks the Draft written during the run, blacks out Store emails and phones in page text, then scans the whole file and refuses to write if any are left. 101 Stores, 39 Drafts, 19 blackouts |
+| Demo app (`storescout/demo.py`, `demo/requirements.txt`) | **Built (slice 6), runs locally** | Streamlit replay of the export: Stores grouped Contact 40 / Maybe 17 / Skip 38 / Not judged 6; a Store shows its Checklist with Evidence links, Draft and trace (pages read, quotes kept or Made-up, deciding lines). Needs only Streamlit and pydantic. Deployed at the ship gate (decision 36) |
 | Everything else | Planned | See the slice list in `PROJECT-1-sales-agent.md` |

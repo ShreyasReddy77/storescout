@@ -54,3 +54,9 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **run_id / resume** | A label for one run; re-running with it carries on where it stopped | `--run-id 2026-11-28T11:11:02` re-judged only the 4 Stores with no result |
 | **503 (server busy)** | The model provider's "overloaded, try later" reply | 4 Stores (Soko Glam, Cecred, Chamberlain Coffee, OtterBox) on the first pass; fine on the re-run |
 | **Double negative** | A question where "No" means "yes, it has one" | "Free of a support tool? No" = it has one; the spot-check screen now asks "has a support tool?" |
+| **Export** | Copying chosen data out of the private database into a file meant to be shared | `uv run python -m storescout.export 2026-11-28T11:11:02` writes `demo/run-2026-11-28.json` |
+| **Redact (black out)** | Replacing private text with a marker before sharing | "email [email removed] within 30 days" in Lunchskins' quote (19 places in the run) |
+| **Regular expression (regex)** | A pattern that finds text of a certain shape | `PHONE` in `export.py` finds 877-404-6763 but not `?v=1732801234` (no dashes) |
+| **Replay** | Showing saved results again instead of computing them live | `demo.py` shows the 28 Nov run; no AI call, no API key |
+| **Session state** | Streamlit's memory between clicks (each click re-runs the whole script) | `st.session_state["open"]` remembers which Store you opened |
+| **AppTest** | Streamlit's way to run a page from code and click its buttons, no browser | Used once to open all 101 Stores and check none crashed |
