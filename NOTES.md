@@ -139,3 +139,10 @@ Running log of what was tried and what did not work.
   timed), so the 59 times were put back from the call log (`llm_calls.latency_ms`, matched on the
   exact input and output tokens, each match unique). For this Approach the time is one model call;
   its pages were already on disk.
+- 30 Nov 2026: Walkthrough trace on Bruvi (Flash-Lite) found a strict-check false alarm. The reader
+  quoted "Bruvi expertly brews 7 different beverages..." but the page says "Bruvi® expertly
+  brews...", so the Evidence check called it Made-up and full gave Maybe (sells physical goods
+  Can't tell). The key also says Maybe, so full is counted correct, but for a shaky reason: Bruvi
+  does sell brewers. Without the check gave Contact. AI does everything also failed the check
+  there, by dropping one "$" ("Orders 50.01 - $199" for "Orders $50.01 - $199"). For WHERE-IT-FAILS:
+  word-for-word matching catches invented quotes but also drops true ones with a missing symbol.

@@ -1,5 +1,5 @@
 {
- "scored_at": "2026-11-29T11:05:31",
+ "scored_at": "2026-11-30T10:40:18",
  "rows": [
   {
    "approach": "ai-only",
@@ -24,20 +24,20 @@
    "approach": "ai-only",
    "model": "openai/gpt-oss-120b",
    "stores": 50,
-   "done": 38,
-   "judged": 38,
-   "correct": 23,
-   "claims": 127,
-   "made_up": 24,
-   "made_up_kept": 24,
-   "wrong_tool_lines": 30,
-   "tool_lines": 114,
-   "non_shops_skip": 3,
+   "done": 50,
+   "judged": 50,
+   "correct": 30,
+   "claims": 161,
+   "made_up": 30,
+   "made_up_kept": 30,
+   "wrong_tool_lines": 42,
+   "tool_lines": 150,
+   "non_shops_skip": 5,
    "non_shops": 5,
    "calls_per_store": 1.0,
-   "tokens_per_store": 5430.605263157895,
+   "tokens_per_store": 5539.86,
    "cost_per_store": 0.0,
-   "seconds_per_store": 4.143333208334515
+   "seconds_per_store": 4.570348337501685
   },
   {
    "approach": "no-check",
@@ -59,6 +59,25 @@
    "seconds_per_store": 8.664837750002043
   },
   {
+   "approach": "no-check",
+   "model": "openai/gpt-oss-120b",
+   "stores": 50,
+   "done": 5,
+   "judged": 5,
+   "correct": 4,
+   "claims": 16,
+   "made_up": 2,
+   "made_up_kept": 2,
+   "wrong_tool_lines": 0,
+   "tool_lines": 15,
+   "non_shops_skip": 0,
+   "non_shops": 5,
+   "calls_per_store": 2.8,
+   "tokens_per_store": 14293.8,
+   "cost_per_store": 0.0,
+   "seconds_per_store": null
+  },
+  {
    "approach": "full",
    "model": "gemini-3.5-flash-lite",
    "stores": 50,
@@ -76,6 +95,25 @@
    "tokens_per_store": 8786.54,
    "cost_per_store": 0.0,
    "seconds_per_store": 8.664837750002043
+  },
+  {
+   "approach": "full",
+   "model": "openai/gpt-oss-120b",
+   "stores": 50,
+   "done": 5,
+   "judged": 5,
+   "correct": 4,
+   "claims": 16,
+   "made_up": 2,
+   "made_up_kept": 0,
+   "wrong_tool_lines": 0,
+   "tool_lines": 15,
+   "non_shops_skip": 0,
+   "non_shops": 5,
+   "calls_per_store": 2.8,
+   "tokens_per_store": 14293.8,
+   "cost_per_store": 0.0,
+   "seconds_per_store": null
   }
  ],
  "judge_agreed": 8,
