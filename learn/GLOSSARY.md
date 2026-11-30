@@ -60,3 +60,7 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Replay** | Showing saved results again instead of computing them live | `demo.py` shows the 28 Nov run; no AI call, no API key |
 | **Session state** | Streamlit's memory between clicks (each click re-runs the whole script) | `st.session_state["open"]` remembers which Store you opened |
 | **AppTest** | Streamlit's way to run a page from code and click its buttons, no browser | Used once to open all 101 Stores and check none crashed |
+| **Approach (a "student")** | One way of doing the job, sat on the same 50-shop exam | A: AI does everything; B: StoreScout full (all parts on); C: StoreScout without the proof check |
+| **Run vs score** | Run = students answer and answers are saved; score = marking, which only reads saved answers | Breaking C's function and running score still showed 34: the old sheets were re-marked |
+| **Exact-match false alarm** | A true quote thrown away because one character differs | Bruvi: "Bruvi expertly brews..." vs the page's "Bruvi® expertly brews..." |
+| **Rescued call** | A Groq reply taken from the end of its reasoning because the answer field was blank | `from_reasoning = 1` in `llm_calls`; counted per shop in `comparison_results.rescued_calls` |

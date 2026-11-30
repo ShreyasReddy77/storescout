@@ -483,3 +483,53 @@ rescued, and each Store's count is saved with its comparison result.
 **How I'd say it in an interview:** "The big model answered correctly but put the answer in its
 thinking field and returned a blank. I took the JSON only if it ends the reasoning, logged every
 time that happened, and reported the count instead of hiding it."
+
+## 42. "Without the Evidence check" re-uses the full run's answers, with the check switched off (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Same reader output as full, Made-up claims put back** | Zero extra AI calls; the check is the only difference, so the gap is its effect | Cannot show a model that behaves differently when it knows it is not checked | **Yes** |
+| A separate run with a different prompt | Independent | Two changes at once; doubles the cost | No |
+
+**How I'd say it in an interview:** "To measure the proof check alone, I re-scored the same AI
+answers with the check switched off. Only one thing changes, so the 2-Verdict gap is the check's."
+
+## 43. "AI does everything" sees the same pages as the judge plus the page's script addresses (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Same pages + script addresses** | Fair: it gets the raw material code uses to find tools | One more prompt to write | **Yes** |
+| Page text only | Simpler | It cannot see tools at all, so it loses unfairly | No |
+
+**How I'd say it in an interview:** "I gave the plain-AI baseline the same raw material my code
+uses, so it lost on tools fairly, not because it was blindfolded."
+
+## 44. The judge is also the large model; said openly (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Keep Groq as judge and say so under the table** | No new provider; spend stays zero | It may favour its own way of reading | **Yes** |
+| A different judge model | Cleaner | No other free large model in `MODELS.md`; redoes slice 5 | No |
+
+**How I'd say it in an interview:** "The judge and the large model are the same, which could
+favour it. I had no second free large model, so I said so next to the numbers."
+
+## 45. A Store not judged counts as wrong, in its own column (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Counts as wrong; shown as "Not judged"** | Honest: a sales rep would get no answer | Lowers every score a little | **Yes** |
+| Leave it out of the 50 | Higher numbers | Hides failures | No |
+
+**How I'd say it in an interview:** "Every score is out of all 50. A shop the tool failed on counts
+as wrong, because a rep would have got nothing."
+
+## 46. Marking is plain counting with no AI (29 Nov 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`score()`: saved answers + key in, table out, no AI** | Same numbers every time; anyone can recount from the published key; free; tested on 3 pretend shops | Needs a fixed answer key built beforehand | **Yes** |
+| An AI marks each answer | Could judge "nearly right" answers | Marks can change between runs; a second judge to trust | No |
+
+**How I'd say it in an interview:** "The scoring is a plain function with no AI in it, so the
+numbers are repeatable, anyone can recount them from the published answer key, and I could test it."

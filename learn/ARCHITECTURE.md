@@ -31,6 +31,14 @@ flowchart LR
     DR --> EX
     EX --> DF[demo/run-2026-11-28.json, committed]
     DF --> DA[Demo app demo.py, Streamlit, no AI]
+    AK --> CR[Comparison run compare.py run<br/>3 Approaches x 2 models]
+    CR --> GW
+    CR --> CDB[(SQLite: comparison_results + answers + claims)]
+    CDB --> CS[Marking compare.py score, no AI]
+    AK --> CS
+    CS --> CJ[demo/comparison.json, committed]
+    CJ --> DA
+    AK --> KC[demo/answer-key.csv, published]
     classDef planned stroke-dasharray: 5 5
 ```
 
@@ -53,4 +61,5 @@ flowchart LR
 | Spot checks (`storescout/spot_check.py`) | **Built (slice 5)** | 10 judged Stores picked once at random; Agree / Disagree saved; code computes agreement: 8 of 10 |
 | Export (`storescout/export.py`, `demo_data.py`) | **Built (slice 6)** | Copies one run out of the database into `demo/run-2026-11-28.json`: rebuilds Evidence and reasons from saved Signals, re-decides each Verdict (stops on a mismatch), picks the Draft written during the run, blacks out Store emails and phones in page text, then scans the whole file and refuses to write if any are left. 101 Stores, 39 Drafts, 19 blackouts |
 | Demo app (`storescout/demo.py`, `demo/requirements.txt`) | **Built (slice 6), runs locally** | Streamlit replay of the export: Stores grouped Contact 40 / Maybe 17 / Skip 38 / Not judged 6; a Store shows its Checklist with Evidence links, Draft and trace (pages read, quotes kept or Made-up, deciding lines). Needs only Streamlit and pydantic. Deployed at the ship gate (decision 36) |
+| Comparison (`storescout/compare.py`) | **Built (slice 7)** | `run`: each Approach (AI does everything, StoreScout without the check, StoreScout full) judges the 50 key Stores on both models; saved Store by Store, resumable, cached. `score`: plain counting against the key, no AI, tested; writes `demo/comparison.json` for the app's "How well it works" page. Small AI: 25 / 34 / 36 of 50; Groq rows still running (30 Nov) |
 | Everything else | Planned | See the slice list in `PROJECT-1-sales-agent.md` |
