@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from storescout.llm import Gateway, Messages, ProviderReply, RateLimited
+from storescout.llm import EmptyReply, Gateway, Messages, ProviderReply, RateLimited
 
 MODEL = "gemini-3.5-flash-lite"
 HELLO = [{"role": "user", "content": "Say hello"}]
@@ -125,3 +125,51 @@ def test_the_same_question_to_two_models_is_never_answered_from_the_other_models
     assert provider.calls == 2
     assert small.text == "Hello from gemini-3.5-flash-lite"
     assert large.text == "Hello from openai/gpt-oss-120b"
+
+
+class AnswerInReasoning(FakeProvider):
+    """Like Groq's gpt-oss-120b on the reader prompt: empty answer, the JSON at the end of its
+    reasoning text."""
+
+    def __init__(self, reasoning: str) -> None:
+        super().__init__()
+        self.reasoning = reasoning
+
+    def __call__(
+        self, model: str, messages: Messages, temperature: float, max_tokens: int | None
+    ) -> ProviderReply:
+        self.calls += 1
+        return ProviderReply(text="", reasoning=self.reasoning, input_tokens=12, output_tokens=3)
+
+
+def test_an_empty_answer_with_json_at_the_end_of_the_reasoning_uses_that_json(tmp_path: Path) -> None:
+    reasoning = 'Need the FAQ page. Let\'s open.{"action": "open", "url": "https://shop.com/faq"}'
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=AnswerInReasoning(reasoning), sleep=no_wait)
+
+    first = gateway.complete("openai/gpt-oss-120b", HELLO)
+    second = gateway.complete("openai/gpt-oss-120b", HELLO)
+
+    assert first.text == second.text == '{"action": "open", "url": "https://shop.com/faq"}'
+    assert second.cached is True
+    fresh, cached = gateway.call_log()
+    assert fresh.from_reasoning is True and fresh.error is None
+    assert cached.from_reasoning is False  # Counted once, when the provider was really called.
+
+
+def test_nested_json_at_the_end_of_the_reasoning_is_taken_whole(tmp_path: Path) -> None:
+    reasoning = 'Use {"kind"} maybe. Done.{"action": "finish", "signals": [{"kind": "sells"}]}'
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=AnswerInReasoning(reasoning), sleep=no_wait)
+
+    result = gateway.complete("openai/gpt-oss-120b", HELLO)
+
+    assert result.text == '{"action": "finish", "signals": [{"kind": "sells"}]}'
+
+
+def test_an_empty_answer_without_json_at_the_end_of_the_reasoning_is_still_an_empty_reply(
+    tmp_path: Path,
+) -> None:
+    reasoning = 'Maybe {"action": "open"} is right, but let me think more about it'
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=AnswerInReasoning(reasoning), sleep=no_wait)
+
+    with pytest.raises(EmptyReply):
+        gateway.complete("openai/gpt-oss-120b", HELLO)

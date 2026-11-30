@@ -463,3 +463,20 @@ no answer on support load, so the key itself is unsure there.
 **How I'd say it in an interview:** "I froze the answer key before scoring. Where the judge
 couldn't decide, I left it and wrote it up as a limit, instead of re-asking until the numbers
 looked better."
+
+## 41. When Groq's answer is empty, take the JSON its reasoning ends with (30 Nov 2026)
+
+On the reader prompt, Groq's gpt-oss-120b wrote its reply (e.g. `{"action": "open", ...}`) at the
+very end of its reasoning text and sent an empty answer: 14 of the first 15 Stores came back "not
+judged". Tested by hand on Allbirds: renaming "open", Groq's JSON mode (a 400 error) and low
+reasoning effort did not help.
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **In `llm.py`, if the answer is empty, use a JSON object that runs to the very end of the reasoning; log `from_reasoning` on the call** | Small, tested with a fake provider; Flash-Lite results and prompts unchanged; every rescued call is counted | A workaround for one provider's behaviour; must be disclosed | **Yes** (Shreyas) |
+| Give the reader a real "open page" tool definition | The model's built-in way of acting | Bigger change to the hand-written loop; two models no longer get the same prompt | No |
+| Publish the Groq StoreScout rows as "not judged" | No code change | Half the table empty; the large-model comparison is lost | No |
+
+**How I'd say it in an interview:** "The big model answered correctly but put the answer in its
+thinking field and returned a blank. I took the JSON only if it ends the reasoning, logged every
+time that happened, and reported the count instead of hiding it."

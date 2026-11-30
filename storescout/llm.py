@@ -56,6 +56,7 @@ class ProviderReply(BaseModel):
     """What a provider sends back for one request."""
 
     text: str
+    reasoning: str = ""  # The model's thinking, if the provider sends it (Groq does).
     input_tokens: int
     output_tokens: int
 
@@ -82,6 +83,7 @@ class CallLogRow(BaseModel):
     cached: bool
     attempts: int
     error: str | None
+    from_reasoning: bool  # The answer was empty and taken from the end of the reasoning.
 
 
 class Provider(Protocol):
@@ -125,6 +127,9 @@ class Gateway:
                     error TEXT
                 )"""
             )
+            columns = [row[1] for row in db.execute("PRAGMA table_info(llm_calls)")]
+            if "from_reasoning" not in columns:  # Added in slice 7; older databases lack it.
+                db.execute("ALTER TABLE llm_calls ADD COLUMN from_reasoning INTEGER NOT NULL DEFAULT 0")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -165,8 +170,13 @@ class Gateway:
                     if attempts == MAX_ATTEMPTS:
                         raise
                     self.sleep(FIRST_WAIT_SECONDS * 2 ** (attempts - 1))  # 2s, 4s, 8s, 16s
+            from_reasoning = False
             if not reply.text.strip():
-                raise EmptyReply(f"{model} returned no text")
+                rescued = trailing_json(reply.reasoning)
+                if rescued is None:
+                    raise EmptyReply(f"{model} returned no text")
+                reply = reply.model_copy(update={"text": rescued})
+                from_reasoning = True
             cost = cost_usd(model, reply.input_tokens, reply.output_tokens)
         except Exception as error:
             # Any failure (rate limit after the last try, auth, timeout, empty reply) still gets a row.
@@ -179,7 +189,8 @@ class Gateway:
                 " VALUES (?, ?, ?, ?, ?)",
                 (key, model, reply.text, reply.input_tokens, reply.output_tokens),
             )
-        self._log(model, reply.input_tokens, reply.output_tokens, start, cost, False, attempts)
+        self._log(model, reply.input_tokens, reply.output_tokens, start, cost, False, attempts,
+                  from_reasoning=from_reasoning)
         return Completion(
             text=reply.text,
             model=model,
@@ -198,14 +209,16 @@ class Gateway:
         cached: bool,
         attempts: int,
         error: str | None = None,
+        from_reasoning: bool = False,
     ) -> None:
         # Latency is what the caller waited, so it includes any backoff sleeps.
         latency_ms = (time.perf_counter() - start) * 1000
         with self._db() as db:
             db.execute(
                 "INSERT INTO llm_calls (model, input_tokens, output_tokens, latency_ms, cost_usd,"
-                " cached, attempts, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (model, input_tokens, output_tokens, latency_ms, cost, cached, attempts, error),
+                " cached, attempts, error, from_reasoning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (model, input_tokens, output_tokens, latency_ms, cost, cached, attempts, error,
+                 from_reasoning),
             )
 
     def call_log(self) -> list[CallLogRow]:
@@ -213,7 +226,7 @@ class Gateway:
         with self._db() as db:
             rows = db.execute(
                 "SELECT created_at, model, input_tokens, output_tokens, latency_ms, cost_usd,"
-                " cached, attempts, error FROM llm_calls ORDER BY id"
+                " cached, attempts, error, from_reasoning FROM llm_calls ORDER BY id"
             ).fetchall()
         return [
             CallLogRow(
@@ -226,9 +239,30 @@ class Gateway:
                 cached=bool(r[6]),
                 attempts=r[7],
                 error=r[8],
+                from_reasoning=bool(r[9]),
             )
             for r in rows
         ]
+
+
+def trailing_json(reasoning: str) -> str | None:
+    """The JSON object the reasoning ends with, or None.
+
+    Groq's gpt-oss-120b sometimes writes its reply at the very end of its reasoning and sends an
+    empty answer (seen on the reader prompt, 30 Nov). The object must run to the end of the text,
+    so a JSON-like phrase in the middle of its thinking is never taken as the answer."""
+    decoder = json.JSONDecoder()
+    end = len(reasoning.rstrip())
+    for start, char in enumerate(reasoning):
+        if char != "{":
+            continue
+        try:
+            value, stop = decoder.raw_decode(reasoning, start)  # stop: where the object ends.
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and stop == end:
+            return reasoning[start:end]  # Left to right, so the outermost object wins.
+    return None
 
 
 def cache_key(model: str, messages: Messages, temperature: float, max_tokens: int | None) -> str:
@@ -277,8 +311,10 @@ class OpenAICompatibleProvider:
         except openai.RateLimitError as error:
             raise RateLimited(str(error)) from error
         usage = response.usage
+        message = response.choices[0].message
         return ProviderReply(
-            text=response.choices[0].message.content or "",
+            text=message.content or "",
+            reasoning=getattr(message, "reasoning", None) or "",  # Groq's extra field.
             input_tokens=usage.prompt_tokens if usage else 0,
             output_tokens=usage.completion_tokens if usage else 0,
         )
