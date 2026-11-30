@@ -69,6 +69,7 @@ class Completion(BaseModel):
     input_tokens: int
     output_tokens: int
     cached: bool
+    from_reasoning: bool = False  # The answer was empty and taken from the end of the reasoning.
 
 
 class CallLogRow(BaseModel):
@@ -110,7 +111,8 @@ class Gateway:
                     text TEXT NOT NULL,
                     input_tokens INTEGER NOT NULL,
                     output_tokens INTEGER NOT NULL,
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    from_reasoning INTEGER NOT NULL DEFAULT 0
                 )"""
             )
             db.execute(
@@ -124,12 +126,15 @@ class Gateway:
                     cost_usd REAL NOT NULL,
                     cached INTEGER NOT NULL,
                     attempts INTEGER NOT NULL,
-                    error TEXT
+                    error TEXT,
+                    from_reasoning INTEGER NOT NULL DEFAULT 0
                 )"""
             )
-            columns = [row[1] for row in db.execute("PRAGMA table_info(llm_calls)")]
-            if "from_reasoning" not in columns:  # Added in slice 7; older databases lack it.
-                db.execute("ALTER TABLE llm_calls ADD COLUMN from_reasoning INTEGER NOT NULL DEFAULT 0")
+            # from_reasoning was added in slice 7 (30 Nov); databases made before it lack the column.
+            for table in ("llm_cache", "llm_calls"):
+                columns = [row[1] for row in db.execute(f"PRAGMA table_info({table})")]
+                if "from_reasoning" not in columns:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN from_reasoning INTEGER NOT NULL DEFAULT 0")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -151,13 +156,14 @@ class Gateway:
 
         with self._db() as db:
             row = db.execute(
-                "SELECT text, input_tokens, output_tokens FROM llm_cache WHERE key = ?", (key,)
+                "SELECT text, input_tokens, output_tokens, from_reasoning FROM llm_cache WHERE key = ?",
+                (key,),
             ).fetchone()
         if row is not None:
-            self._log(model, row[1], row[2], start, cost=0.0, cached=True, attempts=0)
-            return Completion(
-                text=row[0], model=model, input_tokens=row[1], output_tokens=row[2], cached=True
-            )
+            self._log(model, row[1], row[2], start, cost=0.0, cached=True, attempts=0,
+                      from_reasoning=bool(row[3]))
+            return Completion(text=row[0], model=model, input_tokens=row[1], output_tokens=row[2],
+                              cached=True, from_reasoning=bool(row[3]))
 
         attempts = 0
         try:
@@ -185,18 +191,19 @@ class Gateway:
 
         with self._db() as db:
             db.execute(
-                "INSERT OR REPLACE INTO llm_cache (key, model, text, input_tokens, output_tokens)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (key, model, reply.text, reply.input_tokens, reply.output_tokens),
+                "INSERT OR REPLACE INTO llm_cache (key, model, text, input_tokens, output_tokens,"
+                " from_reasoning) VALUES (?, ?, ?, ?, ?, ?)",
+                (key, model, reply.text, reply.input_tokens, reply.output_tokens, from_reasoning),
             )
-        self._log(model, reply.input_tokens, reply.output_tokens, start, cost, False, attempts,
-                  from_reasoning=from_reasoning)
+        self._log(model, reply.input_tokens, reply.output_tokens, start, cost, cached=False,
+                  attempts=attempts, from_reasoning=from_reasoning)
         return Completion(
             text=reply.text,
             model=model,
             input_tokens=reply.input_tokens,
             output_tokens=reply.output_tokens,
             cached=False,
+            from_reasoning=from_reasoning,
         )
 
     def _log(

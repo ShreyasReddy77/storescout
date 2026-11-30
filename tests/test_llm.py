@@ -1,6 +1,8 @@
 """Tests for the AI gateway seam: cache, retry and log. A fake provider stands in
 for Gemini and Groq, so these tests never touch the network or spend quota."""
 
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -127,12 +129,12 @@ def test_the_same_question_to_two_models_is_never_answered_from_the_other_models
     assert large.text == "Hello from openai/gpt-oss-120b"
 
 
-class AnswerInReasoning(FakeProvider):
+class AnswerInReasoning:
     """Like Groq's gpt-oss-120b on the reader prompt: empty answer, the JSON at the end of its
     reasoning text."""
 
     def __init__(self, reasoning: str) -> None:
-        super().__init__()
+        self.calls = 0
         self.reasoning = reasoning
 
     def __call__(
@@ -151,9 +153,10 @@ def test_an_empty_answer_with_json_at_the_end_of_the_reasoning_uses_that_json(tm
 
     assert first.text == second.text == '{"action": "open", "url": "https://shop.com/faq"}'
     assert second.cached is True
+    assert first.from_reasoning is True and second.from_reasoning is True  # The cache remembers.
     fresh, cached = gateway.call_log()
     assert fresh.from_reasoning is True and fresh.error is None
-    assert cached.from_reasoning is False  # Counted once, when the provider was really called.
+    assert cached.from_reasoning is True and cached.cached is True
 
 
 def test_nested_json_at_the_end_of_the_reasoning_is_taken_whole(tmp_path: Path) -> None:
@@ -173,3 +176,27 @@ def test_an_empty_answer_without_json_at_the_end_of_the_reasoning_is_still_an_em
 
     with pytest.raises(EmptyReply):
         gateway.complete("openai/gpt-oss-120b", HELLO)
+
+
+def test_reasoning_that_ends_in_a_code_fence_is_not_rescued(tmp_path: Path) -> None:
+    # Safe on purpose: only a bare JSON object at the very end counts as the answer.
+    reasoning = 'Reply:\n```json\n{"action": "open", "url": "https://shop.com/faq"}\n```'
+    gateway = Gateway(db_path=tmp_path / "test.db", provider=AnswerInReasoning(reasoning), sleep=no_wait)
+
+    with pytest.raises(EmptyReply):
+        gateway.complete("openai/gpt-oss-120b", HELLO)
+
+
+def test_a_database_from_before_the_rescue_still_works_and_keeps_its_answers(tmp_path: Path) -> None:
+    db_path = tmp_path / "old.db"
+    old = Gateway(db_path=db_path, provider=FakeProvider(), sleep=no_wait)
+    old.complete(MODEL, HELLO)
+    with closing(sqlite3.connect(db_path)) as db, db:  # Back to the tables' shape before 30 Nov.
+        db.execute("ALTER TABLE llm_cache DROP COLUMN from_reasoning")
+        db.execute("ALTER TABLE llm_calls DROP COLUMN from_reasoning")
+
+    provider = FakeProvider()
+    result = Gateway(db_path=db_path, provider=provider, sleep=no_wait).complete(MODEL, HELLO)
+
+    assert result.cached is True and result.from_reasoning is False
+    assert provider.calls == 0

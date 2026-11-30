@@ -477,6 +477,9 @@ reasoning effort did not help.
 | Give the reader a real "open page" tool definition | The model's built-in way of acting | Bigger change to the hand-written loop; two models no longer get the same prompt | No |
 | Publish the Groq StoreScout rows as "not judged" | No code change | Half the table empty; the large-model comparison is lost | No |
 
+After code review: the flag is stored in the cache as well, so a replay still knows an answer was
+rescued, and each Store's count is saved with its comparison result.
+
 **How I'd say it in an interview:** "The big model answered correctly but put the answer in its
 thinking field and returned a blank. I took the JSON only if it ends the reasoning, logged every
 time that happened, and reported the count instead of hiding it."

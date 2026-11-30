@@ -270,6 +270,7 @@ TABLES = [
         output_tokens INTEGER NOT NULL,
         cost_usd REAL NOT NULL,
         seconds REAL,
+        rescued_calls INTEGER NOT NULL DEFAULT 0,  -- Answers taken from the reasoning (decision 41).
         PRIMARY KEY (approach, model, url)
     )""",
     """CREATE TABLE IF NOT EXISTS comparison_answers (
@@ -304,7 +305,7 @@ class CountingModel:
         self.start_store()
 
     def start_store(self) -> None:
-        self.calls = self.input_tokens = self.output_tokens = 0
+        self.calls = self.input_tokens = self.output_tokens = self.rescued_calls = 0
         self.cost = 0.0
         self.any_cached = False
         self.waited = 0.0
@@ -318,6 +319,7 @@ class CountingModel:
     def __call__(self, messages: Messages) -> str:
         completion = complete(self.model, messages)
         self.calls += 1
+        self.rescued_calls += completion.from_reasoning
         self.input_tokens += completion.input_tokens
         self.output_tokens += completion.output_tokens
         # What the call costs when new: a cached replay counts what the first call cost.
@@ -336,15 +338,18 @@ def open_compare_db(db_path: Path) -> Iterator[sqlite3.Connection]:
     with open_key_db(db_path) as db:  # Also makes the Answer-key tables, which the scorer reads.
         for table in TABLES:
             db.execute(table)
+        columns = [row[1] for row in db.execute("PRAGMA table_info(comparison_results)")]
+        if "rescued_calls" not in columns:  # Added 30 Nov; earlier databases lack it.
+            db.execute("ALTER TABLE comparison_results ADD COLUMN rescued_calls INTEGER NOT NULL DEFAULT 0")
         yield db
 
 
 def save(db: sqlite3.Connection, approach: Approach, model: str, url: str, verdict: Verdict | None,
          reason: str, error: str | None, answers: dict[str, AnswerValue], claims: list[Claim],
          counts: CountingModel, seconds: float | None) -> None:
-    db.execute("INSERT INTO comparison_results VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    db.execute("INSERT INTO comparison_results VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                (approach, model, url, verdict, reason, error, counts.calls, counts.input_tokens,
-                counts.output_tokens, counts.cost, seconds))
+                counts.output_tokens, counts.cost, seconds, counts.rescued_calls))
     db.executemany("INSERT INTO comparison_answers VALUES (?, ?, ?, ?, ?)",
                    [(approach, model, url, line_id, value) for line_id, value in answers.items()])
     db.executemany("INSERT INTO comparison_claims VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
