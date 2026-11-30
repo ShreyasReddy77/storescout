@@ -1,0 +1,151 @@
+# Where it fails
+
+**DRAFT, 30 Nov 2026.** The small-model (Gemini Flash-Lite) numbers are final. The large-model
+(Groq `gpt-oss-120b`) StoreScout rows are at 5 of 50 Stores because of Groq's free daily limit;
+every place waiting for them is marked **[GROQ]**.
+
+Every number below comes from this project's comparison run against the 50-Store Answer key
+(`demo/answer-key.csv`, `demo/comparison.json`). 50 is a small sample, so one Store is 2 points.
+
+## The short version
+
+StoreScout (full) on the small model gets **36 of 50** Verdicts right. Here are the 14 it gets
+wrong, grouped by cause:
+
+| # | What goes wrong | Stores wrong | Whose mistake |
+|---|---|---|---|
+| 1 | The Answer key is unsure about support load; StoreScout says Yes and goes to Contact | 9 | Mostly the key's |
+| 2 | A support tool loads after the page, so StoreScout's plain download never sees it | 4 | StoreScout's |
+| 3 | StoreScout is unsure about support load where the key is sure | 1 | StoreScout's |
+| | **Total** | **14** | |
+
+Two more failures don't change any Verdict, but they matter:
+
+| # | What goes wrong | Count |
+|---|---|---|
+| 4 | The Evidence check is strict, so it throws away true quotes with one character different | 7 quotes dropped as Made-up claims; 1 of them true for sure (Bruvi) |
+| 5 | Reviews apps: StoreScout and the key disagree | 7 of 50 lines; 0 Verdicts changed |
+
+## 1. The Answer key is unsure, StoreScout is not (9 Stores)
+
+**What happens.** On 9 Stores the key says Maybe and StoreScout says Contact. On every one of
+them the difference is the reading line "has a heavy support load".
+
+| Why the key ended up Maybe | Stores |
+|---|---|
+| The judge model gave no answer at all on support load | Graza, Health-Ade, Stanley 1913, The Honey Pot, Taza Chocolate (5) |
+| The judge said Can't tell even though the Store has an FAQ page | Kylie Cosmetics (1) |
+| The judge said Yes, but its quote was not on the page, so it counts as Can't tell | Liquid Death, Nickey Kehoe, Silk and Willow (3) |
+
+**Cause.** Support load is an important line, and an important line at Can't tell gives Maybe. The
+key's Can't tell comes from the judge's reading, not from the Store. Health-Ade and Kylie Cosmetics
+are also the 2 of 10 spot checks where Shreyas disagreed with the judge.
+
+**What was decided.** The key was frozen before scoring and not re-asked (decision 40). Re-asking
+the judge until the numbers improve would be grading our own homework. So these 9 count against
+StoreScout, even though on several of them StoreScout may be the one that is right. If all 9 went
+StoreScout's way, the score would be 45 of 50. That is a ceiling, not a result; nobody checked them.
+
+## 2. Support tools that load after the page (4 Stores)
+
+**What happens.** StoreScout says "no support tool" where the key found one:
+
+| Store | Tool the key found | Key | StoreScout |
+|---|---|---|---|
+| Chamberlain Coffee | Gorgias | Skip | Contact |
+| Pura Vida Bracelets | Kustomer | Skip | Contact |
+| Stumptown Coffee Roasters | Zendesk | Skip | Contact |
+| Trees.com | Gladly | Skip | Maybe |
+| PopSockets | Gladly | Skip | Skip (right for another reason) |
+
+**Cause.** StoreScout downloads the page once, the way a search engine would. Some chat tools are
+added by a script after the page loads, so they are not in that download. The Answer key used a
+headless browser (a real browser with no window) that runs the page's scripts, so it saw them.
+
+**Why it matters most.** This is the most expensive kind of mistake for a Seller: these Stores
+already pay for a support tool, and StoreScout says to contact them.
+
+**Not fixed.** Running a browser for every Store is slower and heavier. Even a browser misses
+tools that load only after a click or scroll, so the key can miss some too.
+
+## 3. StoreScout is unsure where the key is sure (1 Store)
+
+**Goodr:** the key says Contact; StoreScout said Can't tell on support load, so it gave Maybe. Same
+rule as cause 1, the other way round: when either side is unsure on an important line, it becomes
+Maybe.
+
+## 4. The Evidence check throws away true quotes
+
+**What happens.** StoreScout keeps a quote only if that exact sentence is on the page it names
+(spaces and capitals are ignored). 7 of 118 quotes failed. The check tests exact copying, not
+truth.
+
+**Real example: Bruvi.** The reader quoted *"Bruvi expertly brews 7 different beverages..."*. The
+page says *"Bruvi® expertly brews..."*. One missing ® made the quote count as a Made-up claim, so
+"sells physical goods" became Can't tell and the Verdict became Maybe. Bruvi does sell coffee
+brewers. The key also said Maybe, so this counts as **correct, for the wrong reason**. With a looser
+check, StoreScout would say Contact and the score would drop to 35. The key and StoreScout share
+the same doubt here.
+
+**The other 6** are mostly prices: the reader stitches together text from separate parts of a
+product card (Bite, Made In, Nickey Kehoe x2, Trees.com), or changes a character (Poly & Bark).
+
+**What it buys.** The check changed 2 Verdicts (Bruvi, Poly & Bark: Contact without it, Maybe
+with it, both Maybe in the key). That is the whole gap between "without the check" (34) and full
+(36). It is a small gain, and one of the two is the shaky Bruvi case above.
+
+## 5. Reviews apps (no Verdict changed)
+
+7 of 50 "has a reviews app" lines differ. On 6 (Liquid Death, PopSockets, Pura Vida Bracelets,
+Jackery, Lunchskins, Plaud) StoreScout found the app written into the page itself, and the key
+missed it, because the key only looks at script addresses, not the page text. Here the key is
+wrong. On 1 (Poly & Bark) the key found Yotpo and StoreScout missed it. This line is not important,
+so no Verdict changed.
+
+## The plain "AI does everything" baseline, for contrast
+
+| | AI does everything | StoreScout (full) |
+|---|---|---|
+| Correct Verdicts | 25 of 50 | 36 of 50 |
+| Wrong tool lines | 43 of 150 | 12 of 150 |
+| Made-up claims | 24 of 185, all used | 7 of 118, all dropped |
+| Key says Skip, it says Contact | 8 | 3 |
+
+Of its 24 Made-up claims, 15 are a Yes with no quote at all. Its tool mistakes are mostly Can't
+tell on reviews apps and missed support tools. On the small model, letting code find tools and
+check quotes is worth 11 Verdicts.
+
+## The large model (Groq) [GROQ]
+
+- AI does everything on Groq: **30 of 50** (final), 5 better than on the small model.
+- StoreScout full and without the check on Groq: **[GROQ]** of 50.
+- Groq often put its answer at the end of its reasoning and sent an empty reply. `llm.py` takes the
+  JSON object that ends the reasoning and logs every time it does (decision 41). So far: 5 of 14
+  calls in the StoreScout runs were rescued this way **[GROQ: final count]**. The rescue applies to
+  every Groq call, but AI does everything on Groq (0 failures) and the Answer key (0 Stores without
+  a Verdict) never got an empty reply, so their numbers are unchanged.
+- **[GROQ]** Its main failure causes, once the 50 are done.
+
+## Limits of the measurement itself
+
+- **50 Stores.** One Store is 2 points. Treat a gap of 1-2 Verdicts as noise.
+- **The key uses StoreScout's own Verdict rules.** If a rule is wrong, it is wrong on both sides, and
+  the comparison cannot catch it.
+- **The key's tool lines come from the same fingerprint file** (the list of what each tool's script
+  looks like). A tool missing from that file is missed by both.
+- **The judge is also the large model** (decision 44). It may favour its own way of reading. There
+  was no second free large model to use.
+- **The judge was checked by a human on only 10 Stores:** it agreed on 8. The first pass said 6 of 10,
+  but 2 of those disagreements (Tarte, evo) came from a confusing screen, not the judge. The screen
+  was fixed and both were re-checked.
+
+## Other gaps found while building (outside the comparison)
+
+| Gap | Real example |
+|---|---|
+| Some Stores block or fail the download | In the full run, 6 of 101 Stores were not judged: 4 refused us (403), 1 rate-limited us (429), 1 website gone. None blocked us in robots.txt. |
+| A busy model server (503) is not retried | 4 Stores were saved as failures on 28 Nov and had to be re-run by hand (decision 35) |
+| Rejecting a Draft does not improve it | Re-running brings back the same Draft word for word from the cache |
+| "No personal names" in a Draft is a prompt rule only | Code would not stop "Sarah, loved your FAQ" |
+| A Draft can pass with a weak fact | "your Shopify store" is checked but says nothing specific about the Store |
+| Human edits to a Draft are not re-checked | Whatever is typed on the review screen is saved as is |
