@@ -218,9 +218,12 @@ def without_check(full: StoreResult, seller: Seller) -> NoCheckResult:
 
 def score(results: list[ApproachStore], key: list[KeyStore], tool_lines: list[str]) -> list[ComparisonRow]:
     """One row per (Approach, model). Every key Store counts: one with no saved result, or no
-    Verdict, is not correct. Averages are per key Store saved."""
+    Verdict, is not correct. Averages are per key Store saved. Same Stores: only the Stores every
+    Approach on that model judged, so a failure on one side does not decide the comparison."""
     pairs = sorted({(r.approach, r.model) for r in results}, key=lambda p: (APPROACHES.index(p[0]), p[1]))
     in_key = {k.url for k in key}
+    judged_by = {pair: {r.url for r in results if (r.approach, r.model) == pair and r.verdict is not None}
+                 for pair in pairs}
     rows = []
     for approach, model in pairs:
         saved = {r.url: r for r in results if (r.approach, r.model) == (approach, model) and r.url in in_key}
@@ -228,6 +231,7 @@ def score(results: list[ApproachStore], key: list[KeyStore], tool_lines: list[st
         claims = [c for r in saved.values() for c in r.claims]
         timed = [r.seconds for r in saved.values() if r.seconds is not None]
         non_shops = [k for k in key if k.category == "non-shop"]
+        same = set.intersection(*(judged_by[p] for p in pairs if p[1] == model))
         rows.append(ComparisonRow(
             approach=approach,
             model=model,
@@ -235,6 +239,8 @@ def score(results: list[ApproachStore], key: list[KeyStore], tool_lines: list[st
             done=len(saved),
             judged=len(judged),
             correct=sum(r.verdict == k.verdict for k, r in judged),
+            same_stores=sum(k.url in same for k, r in judged),
+            same_stores_correct=sum(k.url in same and r.verdict == k.verdict for k, r in judged),
             claims=len(claims),
             made_up=sum(not c.found for c in claims),
             made_up_kept=sum(not c.found and c.used for c in claims),
@@ -447,6 +453,9 @@ def notes(key: list[KeyStore], tool_lines: list[str]) -> list[str]:
         "checked; the Verdict from StoreScout's own rules, so a mistake in those rules is invisible here.",
         "The large model is also the judge, so it may favour its own way of reading.",
         "Not judged: blocked, page or model failed, or a bad reply. It counts as a wrong Verdict.",
+        "Same Stores: Correct Verdicts on only the Stores every Approach on that model judged, a "
+        "like-for-like count. On Groq's free tier one request may be at most 8,000 tokens; StoreScout's "
+        "reader adds every page it opens to one conversation, so on bigger Stores it is refused.",
         "Made-up claims: quotes not found on the page they name, out of all quoted claims; kept: how "
         "many the Approach still used. StoreScout quotes only what it reads (its tools are found by "
         "code); AI does everything also quotes script addresses for tools, so its claims include "
@@ -496,16 +505,16 @@ def comparison(db_path: Path, seller: Seller) -> Comparison:
 
 def markdown_table(result: Comparison) -> str:
     lines = [
-        "| Approach | Model | Correct Verdicts | Not judged | Made-up claims (kept) | Wrong tool lines"
-        " | Non-shops Skip | Tokens / Store | Cost / Store | Time / Store |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Approach | Model | Correct Verdicts | Same Stores | Not judged | Made-up claims (kept)"
+        " | Wrong tool lines | Non-shops Skip | Tokens / Store | Cost / Store | Time / Store |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in result.rows:
         seconds = f"{row.seconds_per_store:.1f} s" if row.seconds_per_store is not None else "not measured"
         unfinished = f" ({row.done} of {row.stores} run so far)" if row.done < row.stores else ""
         lines.append(
             f"| {APPROACH_NAMES[row.approach]} | {row.model} | {row.correct} of {row.stores}{unfinished}"
-            f" | {row.done - row.judged} | {row.made_up} of {row.claims} ({row.made_up_kept})"
+            f" | {row.same_stores_correct} of {row.same_stores} | {row.done - row.judged} | {row.made_up} of {row.claims} ({row.made_up_kept})"
             f" | {row.wrong_tool_lines} of {row.tool_lines} | {row.non_shops_skip} of {row.non_shops}"
             f" | {row.tokens_per_store:,.0f} | ${row.cost_per_store:.4f} | {seconds} |")
     lines.append(f"\nThe judge agreed with a human on {result.judge_agreed} of {result.spot_checks} spot checks.")

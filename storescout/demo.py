@@ -147,6 +147,7 @@ def show_comparison() -> None:
             "Model": row.model,
             "Correct Verdicts": f"{row.correct} of {row.stores}"
                                 + (f" ({row.done} run so far)" if row.done < row.stores else ""),
+            "Same Stores": f"{row.same_stores_correct} of {row.same_stores}",
             "Not judged": row.done - row.judged,
             "Made-up claims (kept)": f"{row.made_up} of {row.claims} ({row.made_up_kept})",
             "Wrong tool lines": f"{row.wrong_tool_lines} of {row.tool_lines}",

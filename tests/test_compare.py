@@ -82,6 +82,18 @@ def test_rows_come_in_table_order_whatever_order_the_results_are_saved_in() -> N
     assert [row.approach for row in rows] == ["ai-only", "full"]
 
 
+def test_same_stores_counts_only_stores_every_approach_on_the_model_judged() -> None:
+    # AI does everything also judges c (right): 2 of 3 overall, but c drops out of the same-Stores
+    # count because full failed there, so both are marked on a and b only.
+    ai_on_c = result("ai-only", "https://c.example/", Verdict.SKIP, tools("No", "Yes", "No"),
+                     [], 1, (1000, 100), 0.0, 2.0)
+    rows = {row.approach: row for row in score(RESULTS + [ai_on_c], KEY, TOOL_LINES)}
+
+    assert (rows["ai-only"].correct, rows["ai-only"].stores) == (2, 3)
+    assert (rows["ai-only"].same_stores_correct, rows["ai-only"].same_stores) == (1, 2)
+    assert (rows["full"].same_stores_correct, rows["full"].same_stores) == (1, 2)
+
+
 # "AI does everything" at the "judge one Store" seam: saved pages, a fake model.
 TREKKIE = "https://cdn.shopify.com/s/trekkie.storefront.min.js"
 OLIVE_WITH_SCRIPT = {**OLIVE_SITE, "/": OLIVE_SITE["/"].replace("</head>", f'<script src="{TREKKIE}"></script></head>')}

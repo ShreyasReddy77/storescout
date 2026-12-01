@@ -87,6 +87,8 @@ class ComparisonRow(BaseModel):
     done: int  # Stores this Approach has a saved result for (fewer while a run is unfinished).
     judged: int  # Stores it gave a Verdict; done - judged were blocked or failed.
     correct: int  # Verdicts equal to the Answer key's; a Store not judged is never correct.
+    same_stores: int  # Stores every Approach on this model judged (a like-for-like count).
+    same_stores_correct: int  # Correct Verdicts on those Stores only.
     claims: int  # Claims with a quote, or that needed one.
     made_up: int  # Claims whose quote is not on the page they name.
     made_up_kept: int  # Made-up claims the Approach still used (full drops them all).

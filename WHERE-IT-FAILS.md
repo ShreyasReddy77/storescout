@@ -119,6 +119,15 @@ check quotes is worth 11 Verdicts.
 
 - AI does everything on Groq: **30 of 50** (final), 5 better than on the small model.
 - StoreScout full and without the check on Groq: **[GROQ]** of 50.
+- **Groq refuses any single request over 8,000 tokens (free tier).** StoreScout's reader keeps
+  every page it opens in one conversation, so on bigger Stores the request outgrows that cap and
+  Groq answers "413 Request too large". Waiting does not help. By 1 Dec, 8 of the first 25 Stores
+  failed this way (Case-Mate, CÉCRED, Flipper, Goodr, Made In, McGee & Co., MVMT, Nickey Kehoe);
+  AI does everything sends one small request and never hit it. They count as wrong (decision 45),
+  so the table also has a "Same Stores" column (decision 47): on the Stores both Approaches judged,
+  first 25 run: StoreScout full 13 of 17, AI does everything 11 of 17 **[GROQ: final]**. The fix
+  would be to trim page text so each request stays small; not done, to keep the measured run
+  unchanged.
 - Groq often put its answer at the end of its reasoning and sent an empty reply. `llm.py` takes the
   JSON object that ends the reasoning and logs every time it does (decision 41). So far: 5 of 14
   calls in the StoreScout runs were rescued this way **[GROQ: final count]**. The rescue applies to

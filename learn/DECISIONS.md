@@ -533,3 +533,19 @@ as wrong, because a rep would have got nothing."
 
 **How I'd say it in an interview:** "The scoring is a plain function with no AI in it, so the
 numbers are repeatable, anyone can recount them from the published answer key, and I could test it."
+
+## 47. Groq's 8,000-token request cap: publish the failures, add a "Same Stores" column (1 Dec 2026)
+
+On Groq's free tier one request may be at most 8,000 tokens. StoreScout's reader keeps every page
+it opens in one conversation, so on bigger Stores Groq refuses it (8 of the first 25).
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| A. Publish as is | No change; honest | Blames StoreScout for a free-tier size limit | No |
+| B. Trim page text to stay under 8,000 | Groq gets every Store | Changes the system mid-measurement; Flash-Lite would need a re-run to stay fair | No |
+| **C. A, plus "Same Stores": correct out of the Stores every Approach on that model judged** | Measured run unchanged; like-for-like count beside the honest one; no re-runs | One more column to explain | **Yes** |
+
+**Given up:** a Groq score on all 50 for StoreScout. **How I'd say it in an interview:** "My agent's
+conversation grew with every page, and on bigger shops it outgrew the free tier's 8,000-token
+request cap. I kept those failures in the score and added a like-for-like column, instead of
+changing the system halfway through the measurement."
