@@ -146,3 +146,11 @@ Running log of what was tried and what did not work.
   does sell brewers. Without the check gave Contact. AI does everything also failed the check
   there, by dropping one "$" ("Orders 50.01 - $199" for "Orders $50.01 - $199"). For WHERE-IT-FAILS:
   word-for-word matching catches invented quotes but also drops true ones with a missing symbol.
+- 1 Dec 2026: Groq StoreScout run went from 5 to 25 of 50 (stopped at the daily limit on Poly &
+  Bark, 194,777 of 200,000). New problem: 8 of the 25 are "not judged" with Groq error 413
+  "Request too large ... tokens per minute (TPM): Limit 8000". The reader's conversation grows
+  with every page it opens; on bigger Stores one request passes 8,000 tokens, which Groq's free
+  tier refuses outright (not a wait-and-retry limit). Stores hit: Case-Mate, CÉCRED, Flipper,
+  Goodr, Made In, McGee & Co., MVMT, Nickey Kehoe. Re-running will not fix them. So far Groq full
+  is 13 of 50 correct (25 run) only because these count as wrong. Rescued (empty-answer) calls on
+  Groq StoreScout: 31 of 64. Decision for Shreyas before more runs.
