@@ -6,6 +6,7 @@ Run it:  uv run streamlit run storescout/demo.py
 
 import sys
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,7 +17,20 @@ import streamlit as st  # noqa: E402
 from storescout.demo_data import APPROACH_NAMES, Comparison, DemoLine, DemoRun, DemoStore  # noqa: E402
 
 GROUPS = ["Contact", "Maybe", "Skip", "Not judged"]
-ICONS = {"Yes": "✅", "No": "❌", "Can't tell": "❔"}
+BadgeColor = Literal["green", "orange", "red", "gray"]
+# Badge colour and icon. Every Checklist question is written so Yes helps the Seller, so a green
+# Yes always pushes toward Contact and a red No away from it.
+VERDICT_BADGES: dict[str, tuple[BadgeColor, str]] = {
+    "Contact": ("green", ":material/check_circle:"),
+    "Maybe": ("orange", ":material/help:"),
+    "Skip": ("gray", ":material/block:"),
+    "Not judged": ("gray", ":material/error:"),
+}
+ANSWER_BADGES: dict[str, tuple[BadgeColor, str]] = {
+    "Yes": ("green", ":material/check:"),
+    "No": ("red", ":material/close:"),
+    "Can't tell": ("gray", ":material/question_mark:"),
+}
 DRAFT_STATUS = {
     "pending": "waiting for a human to approve, edit or reject",
     "approved": "approved by a human",
@@ -52,11 +66,16 @@ def group(store: DemoStore) -> str:
     return store.verdict or "Not judged"
 
 
+def badge(label: str, badges: dict[str, tuple[BadgeColor, str]]) -> None:
+    color, icon = badges[label]
+    st.badge(label, color=color, icon=icon)
+
+
 def show_line(line: DemoLine) -> None:
     flags = [flag for flag, on in (("important", line.important),
                                    ("deal-breaker", line.deal_breaker)) if on]
-    st.markdown(f"{ICONS[line.value]} **{line.value}**: {escape_md(line.question)}"
-                + (f"  \n*{', '.join(flags)}*" if flags else ""))
+    badge(line.value, ANSWER_BADGES)
+    st.markdown(f"**{escape_md(line.question)}**" + (f"  \n*{', '.join(flags)}*" if flags else ""))
     st.caption(escape_md(line.note))
     for evidence in line.evidence:
         if evidence.from_source:
@@ -84,9 +103,9 @@ def show_trace(store: DemoStore) -> None:
     for quote in store.quotes:
         text = f"{quote.kind}: {escape_md(quote.quote)} ({page_link(quote.page_url)})"
         if quote.kept:
-            st.markdown(f"✅ Found on its page, kept. {text}")
+            st.markdown(f":green-badge[:material/check: Found on its page, kept] {text}")
         else:
-            st.markdown(f"❌ Made-up claim, not on its page, dropped. ~~{text}~~")
+            st.markdown(f":red-badge[:material/close: Made-up claim, dropped] ~~{text}~~")
 
     st.markdown("**3. How the Verdict was reached**")
     st.caption("Code decides, not the AI: a Deal-breaker No gives Skip; every important line Yes "
@@ -98,17 +117,20 @@ def show_trace(store: DemoStore) -> None:
     else:
         deciding = [line for line in store.lines if line.important]
     for line in deciding:
-        st.markdown(f"- {ICONS[line.value]} {line.label} ({line.value})")
+        color, icon = ANSWER_BADGES[line.value]
+        st.markdown(f"- :{color}-badge[{icon} {line.value}] {line.label}")
     st.markdown(f"**{store.verdict}:** {escape_md(short_reason(store))}")
 
 
 def show_store(store: DemoStore) -> None:
-    st.subheader(store.name)
+    """The opened Store, inside a pop-up window (st.dialog), so on a phone it opens where you are
+    instead of below the whole list."""
     st.markdown(f"{store.url} · {store.category}")
+    badge(group(store), VERDICT_BADGES)
     if store.verdict is None:
         st.warning(f"Not judged: {store.not_judged}")
         return
-    st.markdown(f"### {store.verdict}\n{escape_md(short_reason(store))}")
+    st.markdown(escape_md(short_reason(store)))
 
     checklist, draft, trace = st.tabs(["Checklist", "Draft", "Trace"])
     with checklist:
@@ -130,6 +152,26 @@ def show_store(store: DemoStore) -> None:
         show_trace(store)
 
 
+def show_headline(result: Comparison) -> None:
+    """Correct Verdicts, StoreScout (full) against AI does everything, one box per model. A loss
+    shows as a loss: the arrow turns red when StoreScout is behind."""
+    rows = {(row.approach, row.model): row for row in result.rows}
+    models = list(dict.fromkeys(row.model for row in result.rows))
+    st.markdown("**Correct Verdicts: StoreScout (full), against AI does everything on the same model**")
+    with st.container(horizontal=True):
+        for model in models:
+            full, ai = rows.get(("full", model)), rows.get(("ai-only", model))
+            if full is None or ai is None:
+                continue
+            st.metric(model, f"{full.correct} of {full.stores} right",
+                      delta=f"{full.correct - ai.correct:+d} vs AI does everything "
+                            f"({ai.correct} of {ai.stores})",
+                      help=f"On the {full.same_stores} Stores every Approach on this model judged: "
+                           f"{full.same_stores_correct} against {ai.same_stores_correct}. "
+                           f"Made-up claims used: {full.made_up_kept} against {ai.made_up_kept}.",
+                      border=True, width=320)
+
+
 def show_comparison() -> None:
     """The comparison table from demo/comparison.json (written by compare.py)."""
     st.header("How well it works")
@@ -141,6 +183,7 @@ def show_comparison() -> None:
     first = result.rows[0] if result.rows else None
     st.markdown(f"Three Approaches on two free models, marked against an Answer key of "
                 f"{first.stores if first else 0} Stores. Scored {result.scored_at}.")
+    show_headline(result)
     st.dataframe(
         [{
             "Approach": APPROACH_NAMES[row.approach],
@@ -165,12 +208,27 @@ def show_comparison() -> None:
     st.markdown("The Answer key itself is published: `demo/answer-key.csv`.")
 
 
+def show_card(store: DemoStore) -> None:
+    """One Store in the list: name, Verdict, the reason in one line, and Open."""
+    with st.container(border=True, height="stretch"):
+        st.markdown(f"**{escape_md(store.name)}**")
+        badge(group(store), VERDICT_BADGES)
+        if store.verdict is None:
+            st.caption(escape_md((store.not_judged or "").splitlines()[0]))
+        else:
+            st.caption(escape_md(short_reason(store)))
+        if st.button("Open", key=store.url, icon=":material/open_in_full:"):
+            st.dialog(store.name, width="large")(show_store)(store)
+
+
 st.set_page_config(page_title="StoreScout demo", layout="wide")
 st.title("StoreScout")
 st.caption("Which online Stores to contact, which to skip and why, with Evidence from each Store's "
            "own pages. A replay of one saved run: no live AI calls, and nothing is ever sent.")
 
-if st.sidebar.radio("Page", ["Stores", "How well it works"]) == "How well it works":
+# The page switch sits on the page, not in the sidebar, which a phone hides behind a button.
+if st.radio("Page", ["Stores", "How well it works"], horizontal=True,
+            label_visibility="collapsed") == "How well it works":
     show_comparison()
     st.stop()
 
@@ -181,19 +239,18 @@ if not runs:
 run = runs[st.selectbox("Seller", list(runs))]
 st.markdown(f"**{run.seller}**: {run.product}  \nRun {run.run_id}, {len(run.stores)} Stores.")
 
-stores = {store.url: store for store in run.stores}
-left, right = st.columns([2, 3], gap="large")
-with left:
-    tabs = st.tabs([f"{name} ({sum(group(s) == name for s in run.stores)})" for name in GROUPS])
-    for name, tab in zip(GROUPS, tabs):
-        with tab:
-            for store in run.stores:
-                if group(store) == name and st.button(store.name, key=store.url,
-                                                       use_container_width=True):
-                    st.session_state["open"] = store.url
-with right:
-    opened = stores.get(st.session_state.get("open", ""))
-    if opened is None:
-        st.info("Open a Store from the list to see its Checklist, Evidence, Draft and trace.")
-    else:
-        show_store(opened)
+counts = {name: sum(group(store) == name for store in run.stores) for name in GROUPS}
+with st.container(horizontal=True):
+    for name in GROUPS:
+        st.metric(name, counts[name], border=True, width=150)
+
+st.caption("Open a Store to see its Checklist, Evidence, Draft and trace.")
+CARDS_PER_ROW = 3  # Rows of 3 keep the order on a phone, where each row stacks into one column.
+for name, tab in zip(GROUPS, st.tabs([f"{name} ({counts[name]})" for name in GROUPS])):
+    with tab:
+        in_group = [store for store in run.stores if group(store) == name]
+        for start in range(0, len(in_group), CARDS_PER_ROW):
+            for column, store in zip(st.columns(CARDS_PER_ROW),
+                                     in_group[start:start + CARDS_PER_ROW]):
+                with column:
+                    show_card(store)
