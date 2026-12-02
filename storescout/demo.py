@@ -230,8 +230,9 @@ def show_card(store: DemoStore) -> None:
             st.dialog(store.name, width="large")(show_store)(store)
 
 
-st.set_page_config(page_title="StoreScout demo", layout="wide")
-st.title("StoreScout")
+LOGOS = ROOT / "storescout" / "assets"
+st.set_page_config(page_title="StoreScout demo", page_icon=LOGOS / "logo-mark.svg", layout="wide")
+st.image(LOGOS / "logo.svg", width=300)  # The name, drawn as a logo, in place of a title.
 st.caption("Which online Stores to contact, which to skip and why, with Evidence from each Store's "
            "own pages. A replay of one saved run: no live AI calls, and nothing is ever sent.")
 
