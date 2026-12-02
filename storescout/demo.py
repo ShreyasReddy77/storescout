@@ -168,16 +168,16 @@ def show_headline(result: Comparison) -> None:
     models = list(dict.fromkeys(row.model for row in result.rows))
     st.markdown("**Correct Verdicts: StoreScout (full), against AI does everything on the same model**")
     with st.container(horizontal=True):
-        for model in models:
+        for number, model in enumerate(models):
             full, ai = rows.get(("full", model)), rows.get(("ai-only", model))
             if full is None or ai is None:
                 continue
             gap = full.correct - ai.correct
             with st.container(width=320):
-                st.metric(model, f"{full.correct} of {full.stores} right",
-                          delta=f"{gap:+d} vs AI does everything ({ai.correct} of {ai.stores})",
-                          delta_color="normal" if gap else "off",  # A tie gets no green arrow.
-                          border=True)
+                with st.container(border=True, key=f"headline-{number}"):
+                    st.metric(model, f"{full.correct} of {full.stores} right",
+                              delta=f"{gap:+d} vs AI does everything ({ai.correct} of {ai.stores})",
+                              delta_color="normal" if gap else "off")  # A tie: no green arrow.
                 st.caption(f"On the {full.same_stores} Stores every Approach on this model "
                            f"judged: {full.same_stores_correct} against {ai.same_stores_correct}. "
                            f"Made-up claims used: {full.made_up_kept} against {ai.made_up_kept}.")
@@ -233,12 +233,34 @@ def avatar(name: str) -> str:
             f'sans-serif" font-size="18" font-weight="700" fill="#fff">{letter}</text></svg>')
 
 
-# A gentle lift when the pointer is on a card, and a short fade-in when a tab opens. It hooks onto
-# the st-key-card-* class Streamlit gives a container with a key, not Streamlit's internal names;
-# if that ever changes the effect is lost and the app still works. No Store text goes in here.
-CARD_STYLE = """<style>
-[class*="st-key-card-"] { transition: transform .15s ease, box-shadow .15s ease;
+# Stripe and tint for each Verdict's cards and count box, the same colours as the badges.
+VERDICT_COLORS = {
+    "Contact": ("#16a34a", "#f0fdf4"),
+    "Maybe": ("#ea580c", "#fff7ed"),
+    "Skip": ("#64748b", "#f8fafc"),
+    "Not judged": ("#cbd5e1", "#f8fafc"),
+}
+
+
+def slug(name: str) -> str:
+    """'Not judged' -> 'not-judged', for a container key."""
+    return name.lower().replace(" ", "-")
+
+
+# White cards with a stripe in their Verdict's colour, tinted count boxes, Store names in the
+# heading font, a gentle lift when the pointer is on a card and a short fade-in when a tab opens.
+# It hooks onto the st-key-* class Streamlit gives a container with a key, not Streamlit's internal
+# names; if that ever changes the look is lost and the app still works. No Store text goes in here.
+CARD_STYLE = "<style>" + "".join(
+    f'[class*="st-key-card-{slug(name)}-"] {{ border-left: 4px solid {stripe} !important; }}'
+    f'.st-key-count-{slug(name)} {{ border-left: 4px solid {stripe} !important;'
+    f' background: {tint}; }}'
+    for name, (stripe, tint) in VERDICT_COLORS.items()) + """
+[class*="st-key-headline-"] { background: #ffffff; }
+[class*="st-key-card-"] { background: #ffffff; transition: transform .15s ease, box-shadow .15s ease;
                           animation: card-in .3s ease backwards; }
+[class*="st-key-name-"] p { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700;
+                            font-size: 1.05rem; }
 [class*="st-key-card-"]:hover { transform: translateY(-2px);
                                 box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
 @keyframes card-in { from { opacity: 0; transform: translateY(4px); } }
@@ -250,10 +272,10 @@ CARD_STYLE = """<style>
 
 def show_card(store: DemoStore) -> None:
     """One Store in the list: letter circle and name, Verdict, the reason in one line, and Open."""
-    with st.container(border=True, height="stretch", key=f"card-{store.url}"):
-        with st.container(horizontal=True, vertical_alignment="center"):
+    with st.container(border=True, height="stretch", key=f"card-{slug(group(store))}-{store.url}"):
+        with st.container(horizontal=True, vertical_alignment="center", key=f"name-{store.url}"):
             st.image(avatar(store.name), width=36)
-            st.markdown(f"**{escape_md(store.name)}**")
+            st.markdown(escape_md(store.name))
         show_badge(group(store), VERDICT_BADGES)
         if store.verdict is None:
             st.caption(escape_md(next(iter((store.not_judged or "").splitlines()), "")))
@@ -286,7 +308,8 @@ st.markdown(f"**{run.seller}**: {run.product}  \nRun {run.run_id}, {len(run.stor
 counts = {name: sum(group(store) == name for store in run.stores) for name in GROUPS}
 with st.container(horizontal=True):
     for name in GROUPS:
-        st.metric(name, counts[name], border=True, width=150)
+        with st.container(border=True, width=150, key=f"count-{slug(name)}"):
+            st.metric(name, counts[name])
 
 st.caption("Open a Store to see its Checklist, Evidence, Draft and trace.")
 for name, tab in zip(GROUPS, st.tabs([f"{name} ({counts[name]})" for name in GROUPS])):

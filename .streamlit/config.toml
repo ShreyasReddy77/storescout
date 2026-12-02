@@ -3,10 +3,10 @@
 [theme]
 base = "light"
 primaryColor = "#0f766e"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f1f5f9"
+backgroundColor = "#f4f7fb"
+secondaryBackgroundColor = "#e8eef6"
 textColor = "#0f172a"
 borderColor = "#e2e8f0"
 baseRadius = "0.6rem"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
-headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+headingFont = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
