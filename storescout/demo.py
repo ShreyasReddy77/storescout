@@ -16,21 +16,23 @@ import streamlit as st  # noqa: E402
 
 from storescout.demo_data import APPROACH_NAMES, Comparison, DemoLine, DemoRun, DemoStore  # noqa: E402
 
-GROUPS = ["Contact", "Maybe", "Skip", "Not judged"]
 BadgeColor = Literal["green", "orange", "red", "gray"]
-# Badge colour and icon. Every Checklist question is written so Yes helps the Seller, so a green
-# Yes always pushes toward Contact and a red No away from it.
+# Badge colour and icon, for each Verdict (and the Stores without one) and each Answer.
 VERDICT_BADGES: dict[str, tuple[BadgeColor, str]] = {
     "Contact": ("green", ":material/check_circle:"),
     "Maybe": ("orange", ":material/help:"),
     "Skip": ("gray", ":material/block:"),
     "Not judged": ("gray", ":material/error:"),
 }
+# Every Checklist question is written so Yes helps the Seller, so a green Yes always pushes toward
+# Contact and a red No away from it.
 ANSWER_BADGES: dict[str, tuple[BadgeColor, str]] = {
     "Yes": ("green", ":material/check:"),
     "No": ("red", ":material/close:"),
     "Can't tell": ("gray", ":material/question_mark:"),
 }
+GROUPS = list(VERDICT_BADGES)  # The Store list's tabs, in this order.
+CARDS_PER_ROW = 3  # Rows of 3 keep the order on a phone, where each row stacks into one column.
 DRAFT_STATUS = {
     "pending": "waiting for a human to approve, edit or reject",
     "approved": "approved by a human",
@@ -66,15 +68,21 @@ def group(store: DemoStore) -> str:
     return store.verdict or "Not judged"
 
 
-def badge(label: str, badges: dict[str, tuple[BadgeColor, str]]) -> None:
+def show_badge(label: str, badges: dict[str, tuple[BadgeColor, str]]) -> None:
     color, icon = badges[label]
     st.badge(label, color=color, icon=icon)
+
+
+def badge_md(label: str, badges: dict[str, tuple[BadgeColor, str]]) -> str:
+    """The same badge, for inside a line of Markdown."""
+    color, icon = badges[label]
+    return f":{color}-badge[{icon} {label}]"
 
 
 def show_line(line: DemoLine) -> None:
     flags = [flag for flag, on in (("important", line.important),
                                    ("deal-breaker", line.deal_breaker)) if on]
-    badge(line.value, ANSWER_BADGES)
+    show_badge(line.value, ANSWER_BADGES)
     st.markdown(f"**{escape_md(line.question)}**" + (f"  \n*{', '.join(flags)}*" if flags else ""))
     st.caption(escape_md(line.note))
     for evidence in line.evidence:
@@ -117,8 +125,7 @@ def show_trace(store: DemoStore) -> None:
     else:
         deciding = [line for line in store.lines if line.important]
     for line in deciding:
-        color, icon = ANSWER_BADGES[line.value]
-        st.markdown(f"- :{color}-badge[{icon} {line.value}] {line.label}")
+        st.markdown(f"- {badge_md(line.value, ANSWER_BADGES)} {escape_md(line.label)}")
     st.markdown(f"**{store.verdict}:** {escape_md(short_reason(store))}")
 
 
@@ -126,7 +133,7 @@ def show_store(store: DemoStore) -> None:
     """The opened Store, inside a pop-up window (st.dialog), so on a phone it opens where you are
     instead of below the whole list."""
     st.markdown(f"{store.url} · {store.category}")
-    badge(group(store), VERDICT_BADGES)
+    show_badge(group(store), VERDICT_BADGES)
     if store.verdict is None:
         st.warning(f"Not judged: {store.not_judged}")
         return
@@ -163,13 +170,15 @@ def show_headline(result: Comparison) -> None:
             full, ai = rows.get(("full", model)), rows.get(("ai-only", model))
             if full is None or ai is None:
                 continue
-            st.metric(model, f"{full.correct} of {full.stores} right",
-                      delta=f"{full.correct - ai.correct:+d} vs AI does everything "
-                            f"({ai.correct} of {ai.stores})",
-                      help=f"On the {full.same_stores} Stores every Approach on this model judged: "
-                           f"{full.same_stores_correct} against {ai.same_stores_correct}. "
-                           f"Made-up claims used: {full.made_up_kept} against {ai.made_up_kept}.",
-                      border=True, width=320)
+            gap = full.correct - ai.correct
+            with st.container(width=320):
+                st.metric(model, f"{full.correct} of {full.stores} right",
+                          delta=f"{gap:+d} vs AI does everything ({ai.correct} of {ai.stores})",
+                          delta_color="normal" if gap else "off",  # A tie gets no green arrow.
+                          border=True)
+                st.caption(f"On the {full.same_stores} Stores every Approach on this model "
+                           f"judged: {full.same_stores_correct} against {ai.same_stores_correct}. "
+                           f"Made-up claims used: {full.made_up_kept} against {ai.made_up_kept}.")
 
 
 def show_comparison() -> None:
@@ -212,9 +221,9 @@ def show_card(store: DemoStore) -> None:
     """One Store in the list: name, Verdict, the reason in one line, and Open."""
     with st.container(border=True, height="stretch"):
         st.markdown(f"**{escape_md(store.name)}**")
-        badge(group(store), VERDICT_BADGES)
+        show_badge(group(store), VERDICT_BADGES)
         if store.verdict is None:
-            st.caption(escape_md((store.not_judged or "").splitlines()[0]))
+            st.caption(escape_md(next(iter((store.not_judged or "").splitlines()), "")))
         else:
             st.caption(escape_md(short_reason(store)))
         if st.button("Open", key=store.url, icon=":material/open_in_full:"):
@@ -245,7 +254,6 @@ with st.container(horizontal=True):
         st.metric(name, counts[name], border=True, width=150)
 
 st.caption("Open a Store to see its Checklist, Evidence, Draft and trace.")
-CARDS_PER_ROW = 3  # Rows of 3 keep the order on a phone, where each row stacks into one column.
 for name, tab in zip(GROUPS, st.tabs([f"{name} ({counts[name]})" for name in GROUPS])):
     with tab:
         in_group = [store for store in run.stores if group(store) == name]
