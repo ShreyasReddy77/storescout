@@ -1,14 +1,12 @@
 # StoreScout
 
 **StoreScout tells a startup which online stores to contact and why, quoting each store's own
-pages, and on a 50-store test it agreed with an independent Answer key on 36 of 50 Verdicts, where
+pages, and on a 50-Store test it agreed with a separately built Answer key on 36 of 50 Verdicts, where
 the same free AI working alone got 25.**
 
 Built for a Seller such as "an AI customer-support tool for Shopify stores": for each Store it
 gives a Verdict (Contact, Maybe or Skip), a one-line reason backed by Evidence, and for Contact
 Stores a short Draft email for a human to approve. Nothing is ever sent.
-
-![The demo app: 101 Stores grouped Contact 40, Maybe 17, Skip 38, Not judged 6](docs/demo.png)
 
 ## The comparison
 
@@ -34,11 +32,14 @@ How to read it:
   shown on purpose.
 - **The judge is checked too.** The Answer key's reading lines come from the large model as judge;
   a human spot check agreed with it on **8 of 10** Stores.
+- StoreScout's 8.7 seconds on Flash-Lite is a little high: that run also wrote Drafts.
 - **50 is a small sample.** One Store is 2 points; treat a gap of 1-2 Verdicts as noise.
 - Cost is $0 because both models are on free tiers. Every call is cached, so re-running the
   comparison or the demo costs nothing.
 
-Full numbers: `demo/comparison.json`. The Answer key: `demo/answer-key.csv`.
+Numbers are from the final run of 2 Dec 2026. Full numbers: `demo/comparison.json`. The Answer key: `demo/answer-key.csv`.
+
+![The demo app: 101 Stores grouped Contact 40, Maybe 17, Skip 38, Not judged 6](docs/demo.png)
 
 ## How it works
 
@@ -83,7 +84,7 @@ The five that matter most. All 51, each with the options weighed and what was gi
 | Code finds every checkable fact; the AI only reads and writes | A tool is either in the page source or it isn't; asking a model invites a made-up chat widget |
 | The AI must quote, and code checks every quote against the page | Turns "trust the model" into a yes/no test; it dropped 22 of Groq's 89 quotes |
 | A hand-written agent loop, replies in plain JSON, at most 4 calls a Store | About 30 lines anyone can read; the cap comes from the free quota |
-| The Answer key is built separately (a real headless browser for tools, a bigger model for reading) and frozen before scoring | StoreScout does not mark its own exam, and the key was not re-asked to improve the score |
+| The Answer key is built separately (a real browser running with no window, which sees tools added by scripts, a bigger model for reading) and frozen before scoring | StoreScout does not mark its own exam, and the key was not re-asked to improve the numbers |
 | The public demo replays one exported file, with Store emails and phones blacked out | No live AI calls to abuse, no database online, and the export refuses to write if contact details remain |
 
 ## Where it fails
@@ -93,7 +94,7 @@ The short version; the full write-up with every Store named is `WHERE-IT-FAILS.m
 | Failure | Stores (of 50) | Whose mistake |
 |---|---|---|
 | The key is unsure about support load; StoreScout says Yes and goes to Contact | 9 | Mostly the key's |
-| A support tool loads after the page, so the plain download never sees it | 4 | StoreScout's, and the most expensive: it says to contact Stores that already pay for a tool |
+| A support tool loads after the page, so the plain download never sees it | 4 | StoreScout's, and the most expensive: it said Contact to 3 Stores that already pay for a tool |
 | Groq's 8,000-token request cap: the reader's conversation grows too big | 19 not judged on Groq | StoreScout's design meeting a free-tier limit |
 | The Evidence check is strict: one missing ® drops a true quote | 7 quotes dropped, 1 true for sure | The check tests exact copying, not truth |
 

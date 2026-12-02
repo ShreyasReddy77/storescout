@@ -12,7 +12,7 @@ bigger model it lost, because of a free-tier request limit, and I published that
 
 A Seller (say, an AI support tool for Shopify stores) wants Stores that are on Shopify, have no
 helpdesk or chat tool yet, sell physical goods and get a lot of support questions. Checking that
-by hand takes minutes per Store. Asking an AI is fast but it invents things: in the comparison,
+by hand means opening several pages per Store. Asking an AI is fast but it invents things: in the comparison,
 plain AI kept 24 claims that were not on the page.
 
 ## The architecture
