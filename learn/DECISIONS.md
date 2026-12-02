@@ -603,3 +603,23 @@ invented claims, he approves the video before it is shared.
 **How I'd say it in an interview:** "The launch video is a 20-second teaser generated from the real
 app with an open-source skill; the proof is the live demo and the measured table, and I'm happy to
 walk you through any Store live."
+
+## 52. The README opens with 36 of 50, shows the Groq loss in the same table, and stays short (2 Dec 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Headline "36 of 50 vs 25 for plain AI" (Flash-Lite), Groq loss right under it in the table** | Real, every Store judged, the loss is one glance away | Needs a line explaining the Groq rows | **Yes** |
+| Headline "+11 Verdicts" | Shows the gain | Unclear on its own | No |
+| Short README with links (table, 5 decisions, top failures) | Read in 2 minutes | Detail is one click away | **Yes** |
+| Everything inline | One place | Nobody scrolls 600 lines | No |
+| **Screenshot taken by code (Playwright) from the running app** | Shows exactly what a visitor sees; repeatable | Doesn't move | **Yes** |
+| GIF | Moves | Needs a screen recorder; the /brag video covers motion | No |
+
+What was given up: README numbers are copied by hand from `demo/comparison.json` and
+`WHERE-IT-FAILS.md`, so no test catches drift (seen in the slice 9 break: 36 changed to 38, all
+tests passed). Review caught two honesty slips before publishing: "independent Answer key" (it
+uses StoreScout's own rules) and "contact 4 Stores that already pay for a tool" (3 got Contact).
+
+**How I'd say it in an interview:** "The README leads with my best measured number and puts the
+row where I lost right underneath it, with the reason; I'd rather a founder find my failure in the
+table than in a call."

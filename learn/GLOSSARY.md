@@ -71,3 +71,6 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **CSS** | Rules for how a web page looks | `CARD_STYLE`: coloured stripe, hover lift, 0.3 s fade-in |
 | **crc32 vs hash()** | Both turn text into a number; crc32 gives the same number every time, Python's `hash()` changes each time the program starts | `avatar()` uses crc32, so Graza keeps its colour after a restart |
 | **Silent failure** | A break that shows no error and just gives a wrong screen | Renaming "Contact" in `VERDICT_BADGES`: no error, the 40 Contact Stores vanish, tests pass |
+| **README** | The front page of a GitHub repo; often the only file a founder reads | Opens with 36 of 50, then the comparison table, then the screenshot |
+| **Git history** | Every commit ever made, kept in the repo; deleting a file only hides it from the newest one | If `learn/` is deleted before going public, old commits still show it unless history is rewritten |
+| **Cherry-picking** | Showing only the numbers that look good | Showing Groq's Same Stores 22 of 31 without the 22 of 50 would hide 19 failures |
