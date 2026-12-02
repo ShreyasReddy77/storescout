@@ -45,7 +45,7 @@ Numbers are from the final run of 2 Dec 2026. Full numbers: `demo/comparison.jso
 
 **21-second launch video** (with voiceover; click to play):
 
-[![StoreScout launch video](docs/launch-video.jpg)](docs/launch-video.mp4)
+https://github.com/user-attachments/assets/314bde5a-4557-4810-b4d9-3af313d02690
 
 ## How it works
 
