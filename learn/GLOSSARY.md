@@ -64,3 +64,10 @@ Technical words in plain English, each with an example from StoreScout. (Busines
 | **Run vs score** | Run = students answer and answers are saved; score = marking, which only reads saved answers | Breaking C's function and running score still showed 34: the old sheets were re-marked |
 | **Exact-match false alarm** | A true quote thrown away because one character differs | Bruvi: "Bruvi expertly brews..." vs the page's "Bruvi® expertly brews..." |
 | **Rescued call** | A Groq reply taken from the end of its reasoning because the answer field was blank | `from_reasoning = 1` in `llm_calls`; counted per shop in `comparison_results.rescued_calls` |
+| **Theme file** | A settings file that sets an app's colours and fonts without code | `.streamlit/config.toml`: teal `#0f766e`, Inter font |
+| **Badge** | A small coloured label | Contact green, Maybe orange, Skip grey; Yes green, No red |
+| **Pop-up (dialog)** | A box drawn on top of the page | Open on a card shows the Store in `st.dialog`, right where you are on a phone |
+| **SVG** | A picture written as text (shapes and colours), so code can draw it | `storescout/assets/logo.svg`; `avatar()` draws each letter circle |
+| **CSS** | Rules for how a web page looks | `CARD_STYLE`: coloured stripe, hover lift, 0.3 s fade-in |
+| **crc32 vs hash()** | Both turn text into a number; crc32 gives the same number every time, Python's `hash()` changes each time the program starts | `avatar()` uses crc32, so Graza keeps its colour after a restart |
+| **Silent failure** | A break that shows no error and just gives a wrong screen | Renaming "Contact" in `VERDICT_BADGES`: no error, the 40 Contact Stores vanish, tests pass |

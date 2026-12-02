@@ -549,3 +549,41 @@ it opens in one conversation, so on bigger Stores Groq refuses it (8 of the firs
 conversation grew with every page, and on bigger shops it outgrew the free tier's 8,000-token
 request cap. I kept those failures in the score and added a like-for-like column, instead of
 changing the system halfway through the measurement."
+
+## 48. Slice 8 look: Streamlit's own tools plus one small CSS block (2 Dec 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Theme file, `st.badge`, bordered containers; a small CSS block that hooks onto `st-key-*` classes (stripes, hover lift, fade-in)** | No Store text ever goes into HTML; if Streamlit renames things only the look is lost, the app still works | Less control than full HTML | **Yes** |
+| Custom HTML for every card | Any look | Store text must be escaped by hand or it can break the page; breaks when Streamlit changes | No |
+| Leave Streamlit (React, Next.js) | Best looks | Weeks of work with no AI in it; the spec says Streamlit | No |
+
+**Given up:** pixel control. **How I'd say it in an interview:** "I styled it with Streamlit's own
+theme and badges, plus a small CSS block that never contains Store text, so a page that says
+something strange can't break the screen."
+
+## 49. The opened Store is a pop-up, and the page switch sits on the page (2 Dec 2026)
+
+Found from phone screenshots at 390 px wide.
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **Pop-up (`st.dialog`); page switch as a row of buttons at the top** | On a phone the Store opens where you are; the switch is visible | One more click to close | **Yes** |
+| Right-hand column; switch in the sidebar | Laptop sees list and Store side by side | On a phone the column lands below all 101 cards, and the sidebar hides behind a button | No |
+
+**How I'd say it in an interview:** "I checked the demo at phone width with real screenshots, and
+that changed two choices: the Store opens in a pop-up and the page switch is on the page."
+
+## 50. A logo and letter circles drawn in code; no real Store logos (2 Dec 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **StoreScout logo as an SVG file; each Store a circle with its first letter, colour from `crc32(name)`** | No other company's marks; no request to their sites; colour fixed across restarts | Plainer than real logos | **Yes** |
+| Real Store logos | Recognisable | Other companies' marks, can read as a client list; a request per Store; broken images | No |
+| Colour from Python's `hash(name)` | Built in | Random per start, so colours change every time the host restarts | No |
+
+Also rejected: counting-up numbers and more animation (style over substance). A loss stays a loss:
+the Groq headline shows -8 in red.
+
+**How I'd say it in an interview:** "I drew a letter avatar instead of fetching store logos: they're
+other companies' trademarks, and a wall of them looks like a client list I don't have."
