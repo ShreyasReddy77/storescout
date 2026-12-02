@@ -1,8 +1,6 @@
 # Where it fails
 
-**DRAFT, 30 Nov 2026.** The small-model (Gemini Flash-Lite) numbers are final. The large-model
-(Groq `gpt-oss-120b`) StoreScout rows are at 5 of 50 Stores because of Groq's free daily limit;
-every place waiting for them is marked **[GROQ]**.
+**Final, 2 Dec 2026.** All six rows of the comparison have run on all 50 Stores.
 
 Every number below comes from this project's comparison run against the 50-Store Answer key
 (`demo/answer-key.csv`, `demo/comparison.json`). 50 is a small sample, so one Store is 2 points.
@@ -115,25 +113,49 @@ Of its 24 Made-up claims, 15 are a Yes with no quote at all. Its tool mistakes a
 tell on reviews apps and missed support tools. On the small model, letting code find tools and
 check quotes is worth 11 Verdicts.
 
-## The large model (Groq) [GROQ]
+## The large model (Groq)
 
-- AI does everything on Groq: **30 of 50** (final), 5 better than on the small model.
-- StoreScout full and without the check on Groq: **[GROQ]** of 50.
-- **Groq refuses any single request over 8,000 tokens (free tier).** StoreScout's reader keeps
-  every page it opens in one conversation, so on bigger Stores the request outgrows that cap and
-  Groq answers "413 Request too large". Waiting does not help. By 1 Dec, 8 of the first 25 Stores
-  failed this way (Case-Mate, CÉCRED, Flipper, Goodr, Made In, McGee & Co., MVMT, Nickey Kehoe);
-  AI does everything sends one small request and never hit it. They count as wrong (decision 45),
-  so the table also has a "Same Stores" column (decision 47): on the Stores both Approaches judged,
-  first 25 run: StoreScout full 13 of 17, AI does everything 11 of 17 **[GROQ: final]**. The fix
-  would be to trim page text so each request stays small; not done, to keep the measured run
-  unchanged.
-- Groq often put its answer at the end of its reasoning and sent an empty reply. `llm.py` takes the
-  JSON object that ends the reasoning and logs every time it does (decision 41). So far: 5 of 14
-  calls in the StoreScout runs were rescued this way **[GROQ: final count]**. The rescue applies to
-  every Groq call, but AI does everything on Groq (0 failures) and the Answer key (0 Stores without
-  a Verdict) never got an empty reply, so their numbers are unchanged.
-- **[GROQ]** Its main failure causes, once the 50 are done.
+| Approach on Groq | Correct Verdicts | Same Stores (31) | Not judged |
+|---|---|---|---|
+| AI does everything | 30 of 50 | 20 of 31 | 0 |
+| StoreScout without the Evidence check | 17 of 50 | 17 of 31 | 19 |
+| StoreScout (full) | 22 of 50 | **22 of 31** | 19 |
+
+**The headline is reversed on Groq.** Out of 50, StoreScout full (22) loses to AI does everything
+(30). That is not because it judges worse: on the 31 Stores both judged, StoreScout full is ahead,
+22 to 20. It loses because it could not judge 19 Stores at all.
+
+**Cause A: Groq's 8,000-token cap per request (19 Stores, 38 points).** Groq's free tier refuses
+any single request over 8,000 tokens with "413 Request too large". StoreScout's reader keeps every
+page it opens in one conversation, so on bigger Stores the request outgrows the cap. Waiting does
+not help. The 19: CASELY, Case-Mate, Cecred, Dreo, evo, Flipper, Goodr, Jackery, Made In, McGee &
+Co., MVMT, Nickey Kehoe, Poly & Bark, PopSockets, Spigen, Stanley 1913, Steve Madden, Stumptown
+Coffee Roasters, Tarte Cosmetics. AI does everything sends one small request and never hit it; it
+got 10 of these 19 right. They count as wrong (decision 45), so the table also has the "Same
+Stores" column (decision 47). The fix would be to trim page text so each request stays small; not
+done, to keep the measured run unchanged.
+
+**On the 31 it judged, StoreScout full got 9 wrong, for the same two causes as the small model:**
+
+| Cause | Stores |
+|---|---|
+| The key is at Can't tell on a reading line; Groq says Yes and goes to Contact (cause 1 above) | Bruvi, Cocofloss, Kylie Cosmetics, Ruggable, Silk and Willow, Taza Chocolate (6) |
+| A support tool loads after the page (cause 2 above) | Chamberlain Coffee, Pura Vida Bracelets, Trees.com (3) |
+
+On Bruvi, Cocofloss and Taza Chocolate the key says Can't tell even on "sells physical goods"
+(coffee brewers, floss, chocolate), so the key is likely the one that is wrong there.
+
+**The Evidence check matters more on Groq.** 22 of Groq's 89 quotes failed the check (25%, against
+6% on the small model). Dropping them changed 5 Verdicts (Graza, Health-Ade, Liquid Death, Plaud,
+The Honey Pot: Contact without the check, Maybe with it, Maybe in the key). That is the gap from 17
+to 22.
+
+**Empty replies.** Groq often put its answer at the end of its reasoning and sent an empty reply.
+`llm.py` takes the JSON object that ends the reasoning and logs every time it does (decision 41).
+57 of 120 calls in the StoreScout runs were rescued this way (the two StoreScout rows share the
+same reader calls). The rescue applies to every Groq call, but AI does everything on Groq (0 of 50
+calls) and the Answer key (0 Stores without a Verdict) never got an empty reply, so their numbers
+are unchanged.
 
 ## Limits of the measurement itself
 
