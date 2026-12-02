@@ -5,6 +5,8 @@ Run it:  uv run streamlit run storescout/demo.py
 """
 
 import sys
+import zlib
+from html import escape
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -217,10 +219,41 @@ def show_comparison() -> None:
     st.markdown("The Answer key itself is published: `demo/answer-key.csv`.")
 
 
+AVATAR_COLORS = ["#0f766e", "#2563eb", "#7c3aed", "#c2410c", "#be185d", "#4d7c0f"]
+
+
+def avatar(name: str) -> str:
+    """A circle with the Store's first letter, drawn here (no real logo is fetched). crc32, not
+    hash(), so a Store keeps its colour from one run of the app to the next."""
+    color = AVATAR_COLORS[zlib.crc32(name.encode()) % len(AVATAR_COLORS)]
+    letter = escape(name.strip()[:1].upper() or "?")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+            f'<circle cx="20" cy="20" r="20" fill="{color}"/>'
+            f'<text x="20" y="26.5" text-anchor="middle" font-family="Inter, Segoe UI, Arial, '
+            f'sans-serif" font-size="18" font-weight="700" fill="#fff">{letter}</text></svg>')
+
+
+# A gentle lift when the pointer is on a card, and a short fade-in when a tab opens. It hooks onto
+# the st-key-card-* class Streamlit gives a container with a key, not Streamlit's internal names;
+# if that ever changes the effect is lost and the app still works. No Store text goes in here.
+CARD_STYLE = """<style>
+[class*="st-key-card-"] { transition: transform .15s ease, box-shadow .15s ease;
+                          animation: card-in .3s ease backwards; }
+[class*="st-key-card-"]:hover { transform: translateY(-2px);
+                                box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+@keyframes card-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  [class*="st-key-card-"] { animation: none; transition: none; }
+}
+</style>"""
+
+
 def show_card(store: DemoStore) -> None:
-    """One Store in the list: name, Verdict, the reason in one line, and Open."""
-    with st.container(border=True, height="stretch"):
-        st.markdown(f"**{escape_md(store.name)}**")
+    """One Store in the list: letter circle and name, Verdict, the reason in one line, and Open."""
+    with st.container(border=True, height="stretch", key=f"card-{store.url}"):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.image(avatar(store.name), width=36)
+            st.markdown(f"**{escape_md(store.name)}**")
         show_badge(group(store), VERDICT_BADGES)
         if store.verdict is None:
             st.caption(escape_md(next(iter((store.not_judged or "").splitlines()), "")))
@@ -232,6 +265,7 @@ def show_card(store: DemoStore) -> None:
 
 LOGOS = ROOT / "storescout" / "assets"
 st.set_page_config(page_title="StoreScout demo", page_icon=LOGOS / "logo-mark.svg", layout="wide")
+st.html(CARD_STYLE)
 st.image(LOGOS / "logo.svg", width=300)  # The name, drawn as a logo, in place of a title.
 st.caption("Which online Stores to contact, which to skip and why, with Evidence from each Store's "
            "own pages. A replay of one saved run: no live AI calls, and nothing is ever sent.")
