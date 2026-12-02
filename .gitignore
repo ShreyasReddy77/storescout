@@ -16,3 +16,9 @@ __pycache__/
 
 # Saved Store pages (fetch cache), the database and run logs
 data/
+
+# Private study notes (kept local, decided at the privacy review)
+PROGRESS.md
+learn/LEARNING.md
+learn/pages/
+.claude/

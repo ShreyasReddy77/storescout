@@ -19,5 +19,5 @@ exact model names (not "-latest" aliases, so a run can be repeated with the same
 - `gpt-oss-120b` is a reasoning model: it spends output tokens "thinking" before it answers. A
   one-word reply used 43 output tokens. Count that when estimating the daily token budget.
 - First real calls (26 Nov 2026): Gemini 2.6 s, Groq 0.5 s, cached repeats under 3 ms. Cost $0.
-- If free limits block the final measured run, the one-time budget (a small sum) is for credits
+- If free limits block the final measured run, a small one-time sum is for credits
   only, and only after asking Shreyas. Paid prices then go in `PRICES_USD_PER_MILLION` in `llm.py`.

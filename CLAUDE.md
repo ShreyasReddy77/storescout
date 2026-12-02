@@ -49,7 +49,8 @@ tables over paragraphs, no lectures. Be honest and blunt when he asks for an opi
 He clears the session at about 150k tokens. `PROGRESS.md` holds the exact state (slice, loop step,
 quiz answers so far, next step). When he types `resume`, read `PROGRESS.md`, the last section of
 `learn/LEARNING.md` and `git log --oneline -5`, then continue from its "Next step". Update
-`PROGRESS.md` after every loop step and every quiz answer, and commit it along with the slice work.
+`PROGRESS.md` after every loop step and every quiz answer. `PROGRESS.md`, `learn/LEARNING.md` and
+`learn/pages/` are private notes: kept on his machine, listed in `.gitignore`, never committed.
 
 ### The slice loop
 
@@ -112,8 +113,8 @@ the weak ones briefly and mark them "review again". At the end, list his three w
 - Spend is zero. Gemini Flash-Lite (free) is the main worker; Groq `gpt-oss-120b` (free) is the large
   model and the judge, used only on the 50 Answer-key Stores. Limits and the date they were checked
   live in `MODELS.md`; re-check them in the dashboards rather than trusting memory.
-- He has one-time money of a small sum in total, kept for model credits only if free-tier
-  limits block the final measured run. Ask before anything costs money. No paid APIs, search,
+- A small one-time sum is kept for model credits only if free-tier limits block the final measured
+  run. Ask before anything costs money. No paid APIs, search,
   scraping or hosting.
 - Cache everything. Re-running a comparison or the demo must cost nothing.
 
@@ -159,15 +160,15 @@ spending. Claude may commit and push to this private repo.
 5. `learn/STUDY-GUIDE.md`, one page: 30-second pitch, the problem, the architecture diagram, the five
    most important decisions with one-line reasons, the real numbers, three things that did not work,
    and the ten most likely questions.
-6. Before the repo goes public, review this file and `learn/` with him: so he decides what stays public.
+6. Before the repo goes public, review this file and `learn/` with him, so he decides what stays
+   public (done 2 Dec 2026).
 
 Whenever a slice produces a result or a lesson, suggest a Friday post topic in one line. He writes
 the posts himself.
 
 ## Schedule
 
-His daily routine comes first: his job search.
-Project work fills the rest of the day.
+His daily routine comes first; project work fills the rest of the day.
 
 StoreScout has no deadline (his call, 29 Nov 2026): finish at a steady pace and make it solid
 enough that a founder wants to hire him after one look. Solid means real numbers, an honest "Where
