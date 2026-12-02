@@ -8,6 +8,8 @@ Built for a Seller such as "an AI customer-support tool for Shopify stores": for
 gives a Verdict (Contact, Maybe or Skip), a one-line reason backed by Evidence, and for Contact
 Stores a short Draft email for a human to approve. Nothing is ever sent.
 
+**Try it:** https://storescout.streamlit.app/ (replays a saved run; no sign-in, no AI calls).
+
 ## The comparison
 
 Three Approaches, two free models, the same 50 Stores, marked against the Answer key by plain
@@ -39,7 +41,7 @@ How to read it:
 
 Numbers are from the final run of 2 Dec 2026. Full numbers: `demo/comparison.json`. The Answer key: `demo/answer-key.csv`.
 
-![The demo app: 101 Stores grouped Contact 40, Maybe 17, Skip 38, Not judged 6](docs/demo.png)
+[![The demo app: 101 Stores grouped Contact 40, Maybe 17, Skip 38, Not judged 6](docs/demo.png)](https://storescout.streamlit.app/)
 
 ## How it works
 
