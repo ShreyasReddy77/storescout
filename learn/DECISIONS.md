@@ -623,3 +623,24 @@ uses StoreScout's own rules) and "contact 4 Stores that already pay for a tool" 
 **How I'd say it in an interview:** "The README leads with my best measured number and puts the
 row where I lost right underneath it, with the reason; I'd rather a founder find my failure in the
 table than in a call."
+
+## 53. Privacy review: personal lines and study notes out of the public history; one public name kept (2 Dec 2026)
+
+**Question:** Before the repo goes public, what stays private, and how?
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| Publish everything as is | No work | Background, budget, quiz answers and weak spots readable by any interviewer | No |
+| Delete private files in a new commit | One command | Old commits on GitHub still show them | No |
+| **`git filter-repo`: remove the files and personal lines from every commit, force push** | History looks as if they were never there; code commits kept | 132 commits became 70 (note-only commits vanished); a rewrite needs a force push | **Yes** |
+| Fresh repo with one commit | Simplest | Loses the day-by-day build history | No |
+
+Kept public: `learn/` decisions, architecture, glossary, plans, study guide, and "Claude writes the
+code" in `CLAUDE.md` (hiding it would be dishonest). Kept local only (`.gitignore`): `PROGRESS.md`,
+`learn/LEARNING.md`, `learn/pages/`. Google Fonts kept. In the saved demo run, Bero's own page title
+names its famous co-founder (Tom Holland); kept, because the no-names rule is about private people,
+and editing it would make a quote no longer match the page, the one thing StoreScout guarantees.
+
+**How I'd say it in an interview:** "Before going public I rewrote the git history to take out my
+private notes, because deleting a file only hides it from the latest commit; and I left a quote
+untouched even where editing was tempting, because every quote matching its page is the product."
