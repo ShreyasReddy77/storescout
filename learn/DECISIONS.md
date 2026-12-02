@@ -600,6 +600,10 @@ What was given up: the video no longer shows him explaining a Store. That proof 
 from the README, the demo app and interviews. Rules kept: real screens and real numbers only, no
 invented claims, he approves the video before it is shared.
 
+Added 2 Dec: a free AI voiceover (Microsoft "Andrew" voice via edge-tts, one line per scene,
+music ducked under it; `brag-output/work/voiceover.py`). He approved it; it feels a bit rushed
+because 6 lines share 21 s. The video files stay local (`brag-output/` is gitignored); he posts them.
+
 **How I'd say it in an interview:** "The launch video is a 20-second teaser generated from the real
 app with an open-source skill; the proof is the live demo and the measured table, and I'm happy to
 walk you through any Store live."
