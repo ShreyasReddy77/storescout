@@ -161,6 +161,7 @@ def run_batch(
                 save_draft(outcome, db_path)
             save_result(db, run_id, store, result, seconds=time.perf_counter() - start)
             db.commit()  # Store by Store, so a crash or Ctrl+C keeps what is already judged.
+            status: str
             if result.verdict:
                 status = result.verdict
             elif result.blocked_by_robots:

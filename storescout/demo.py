@@ -137,7 +137,7 @@ def show_store(store: DemoStore) -> None:
     st.markdown(f"{store.url} · {store.category}")
     show_badge(group(store), VERDICT_BADGES)
     if store.verdict is None:
-        st.warning(f"Not judged: {store.not_judged}")
+        st.warning(f"Not judged: {escape_md(store.not_judged or '')}")
         return
     st.markdown(escape_md(short_reason(store)))
 
@@ -152,7 +152,7 @@ def show_store(store: DemoStore) -> None:
         elif store.draft is None:
             st.caption("No Draft was saved for this Store.")
         elif store.draft.status == "failed":
-            st.warning(f"No Draft: it failed the checks twice. {store.draft.failure}")
+            st.warning(f"No Draft: it failed the checks twice. {escape_md(store.draft.failure or '')}")
         else:
             st.caption(f"The AI's original, {DRAFT_STATUS[store.draft.status]}. Nothing is sent.")
             st.text(f"Subject: {store.draft.subject}\n\n{store.draft.body}")

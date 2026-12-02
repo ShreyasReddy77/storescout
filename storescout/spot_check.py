@@ -74,11 +74,11 @@ for number, url in enumerate(urls, start=1):
             if a["line_id"] in CHECK_WORDS:
                 st.caption(f"Check it: Network filter `{CHECK_WORDS[a['line_id']]}`")
         agree, disagree = st.columns(2)
-        if agree.button("Agree", key=f"agree-{url}", use_container_width=True,
+        if agree.button("Agree", key=f"agree-{url}", width="stretch",
                         type="primary" if marks.get(url) is True else "secondary"):
             save_spot_check(url, True)
             st.rerun()
-        if disagree.button("Disagree", key=f"disagree-{url}", use_container_width=True,
+        if disagree.button("Disagree", key=f"disagree-{url}", width="stretch",
                            type="primary" if marks.get(url) is False else "secondary"):
             save_spot_check(url, False)
             st.rerun()
