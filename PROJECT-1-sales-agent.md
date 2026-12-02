@@ -27,13 +27,14 @@ StoreScout does the qualifying.
   more. The Seller still lives in a config file, so a second one stays easy to add later.
 - **Proof of work, not a sales campaign.** Shreyas does not pitch founders with it. The target
   audience is US founders and recruiters hiring for remote AI roles. They see a free hosted demo app
-  that replays saved runs, a 60-90 second video of a live run, and a README with real numbers.
+  that replays saved runs, a 20-second launch video made with `/brag` from the real app screens
+  and real numbers (decision 51), and a README with real numbers.
 
 ## What a founder sees first
 
 The hosted app: pick a Seller, see 100 Stores sorted into Contact / Maybe / Skip, open one, see the
 Checklist with Yes / No / Can't tell per line and the Evidence beside each, and the draft email.
-Then the video of a live run, then the README numbers.
+Then the launch video, then the README numbers.
 
 ## How it works (who does which job)
 

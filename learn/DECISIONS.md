@@ -587,3 +587,19 @@ the Groq headline shows -8 in red.
 
 **How I'd say it in an interview:** "I drew a letter avatar instead of fetching store logos: they're
 other companies' trademarks, and a wall of them looks like a client list I don't have."
+
+## 51. The video is a 20-second /brag launch video, not a recorded walkthrough (2 Dec 2026)
+
+| Option | Good | Bad | Chosen? |
+|---|---|---|---|
+| **`/brag-slim` launch video (about 20 s, music, real app screens and real numbers)** | No recording session; made from the real project; reusable on every future project | No voice: it shows the app works, not that he can explain it; can read as style over substance | **Yes** (Shreyas) |
+| Brag teaser plus a 60-90 s recording he narrates | Both reach and proof he understands it | One recording session | No (Claude's recommendation, not chosen) |
+| 60-90 s recording only (the old spec) | His voice, live run | Recording time; plainer | No |
+
+What was given up: the video no longer shows him explaining a Store. That proof now has to come
+from the README, the demo app and interviews. Rules kept: real screens and real numbers only, no
+invented claims, he approves the video before it is shared.
+
+**How I'd say it in an interview:** "The launch video is a 20-second teaser generated from the real
+app with an open-source skill; the proof is the live demo and the measured table, and I'm happy to
+walk you through any Store live."

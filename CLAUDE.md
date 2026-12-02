@@ -142,13 +142,16 @@ the weak ones briefly and mark them "review again". At the end, list his three w
 
 Stop and ask for these: creating accounts and API keys (kept in `.env`, never committed), the
 hosting account for the demo app, the 10 judge spot checks, making the repo public, posting anything
-publicly, recording the video, and any spending. Claude may commit and push to this private repo.
+publicly, installing the `/brag` plugin and approving the launch video before it is shared, and any
+spending. Claude may commit and push to this private repo.
 
 ## Ship gate (slice 9)
 
 1. README that opens with one sentence and one real number, then the comparison table, then a
    screenshot or GIF of the demo app.
-2. A shot list for a 60-90 second video. He records it.
+2. A launch video of about 20 seconds made with `/brag-slim` (latent-spaces/brag, decision 51), run
+   last, after the demo is deployed. Real app screens and real numbers only; no invented claims.
+   He watches it and approves it before it goes anywhere.
 3. "Design decisions" (from `learn/DECISIONS.md`) and "Where it fails" (from the slice 7 write-up and
    `NOTES.md`).
 4. `INTERVIEW.md`: 15 likely questions. Write only the questions; he answers them out loud in a
