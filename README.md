@@ -43,6 +43,10 @@ Numbers are from the final run of 2 Dec 2026. Full numbers: `demo/comparison.jso
 
 [![The demo app: 101 Stores grouped Contact 40, Maybe 17, Skip 38, Not judged 6](docs/demo.png)](https://storescout.streamlit.app/)
 
+**21-second launch video** (with voiceover; click to play):
+
+[![StoreScout launch video](docs/launch-video.jpg)](docs/launch-video.mp4)
+
 ## How it works
 
 ```mermaid
